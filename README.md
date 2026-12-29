@@ -6,6 +6,7 @@
 
 | 想学什么 | 入口 | 实际能做什么 |
 |---|---|---|
+| 自然纪录片 | [借一阵风](references/wing.md) · [三镜观察](references/wing.jpg) · [竖屏对照](references/wing-frame.jpg) | 用枝头、滑翔、群飞三段独立实拍练习取景，拖动裁框调整跟拍，也能[换自己的视频](scripts/wing_own.py) |
 | 美食制作 | [少了一角](references/slice.md) · [六镜与切口](references/slice.jpg) · [盘底观察](references/slice-plate.jpg) | 从落酱、伸手或提起披萨开始，比较同一组镜头的不同剪法，导出离线选择并生成 Blender 分轨工程 |
 | 舞蹈影像 | [回光](references/afterlight.md) · [两版对照](references/afterlight.jpg) | 用四条芭蕾实拍剪出十八秒竖片，比较原构图和沿落臂推近，换自己的两张截图试着对齐人物与亮点 |
 | 三维产品广告 | [刻度 01](references/dial.md) · [灯光对照](references/dial.jpg) | 用 Blender 制作十秒座钟广告，同步看相机环绕与扫光，试三档灯光，核对秒针与滴答声 |
@@ -22,6 +23,17 @@
 ![纽约四景的十二个参考画面，馆藏来自美国国会图书馆](references/city.jpg)
 
 ![月相动画的八个参考位置。处理自 NASA SVS 的 CGI Moon Kit，LRO / LROC / LOLA 及 ASU 数据](references/lunar.jpg)
+
+## 拿自己的横片试一次跟拍
+
+准备一条 16:9、恒定帧率、限幅 BT.709 的短片，按[标注示例](references/wing-marks.csv)填写自己的 CSV。在每镜首尾和方向变化处圈住主体。工具在本机生成静音预览页和竖屏 MP4，原片有符合要求的 AAC 时会保留音轨。需要 FFmpeg、ffprobe 和 Python 3.10 或更新版本。
+
+~~~powershell
+python -m pip install numpy scipy opencv-python
+python -B scripts/wing_own.py horizontal.mp4 marks.csv bird-edit
+~~~
+
+用浏览器打开 bird-edit/index.html，拖动白框，再导出手工选择。详细输入规格、换镜标注和重新渲染命令见[借一阵风第七节](references/wing.md)。
 
 ## 快速生成互动月相图
 
