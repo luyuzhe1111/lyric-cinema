@@ -1,0 +1,108 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'">
+<title>床头的海 · 空镜剪辑练习</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101e29;color:#faf0dc;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1370px;margin:auto;padding:34px 4vw}header,nav,.row,figcaption{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+h1{font-size:clamp(29px,4vw,45px);letter-spacing:.02em;margin:3px 0}small,output{color:#a6ddd1;font-variant-numeric:tabular-nums}
+small{letter-spacing:.06em}p{margin:4px 0 15px;color:#bdcfd4}section{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:22px 0}
+figure{position:relative;margin:0}figcaption{margin-bottom:9px;font-weight:600}img{display:block;width:100%;aspect-ratio:16/9;border-radius:6px;background:#25333c}
+#outline{position:absolute;bottom:0;left:0;width:100%;height:auto;pointer-events:none}
+nav{justify-content:start}select,button{font:inherit;color:inherit;background:#203541;border:1px solid #435a66;border-radius:8px;padding:7px 13px;cursor:pointer}
+button:hover,button.on{border-color:#b0e1d3;background:#29444b}#play{background:#a6dfcd;color:#12232e;font-weight:bold}
+aside{border-top:1px solid #405664;padding-top:16px;margin-top:15px}
+#plot{width:100%;height:104px;background:#192e3b;cursor:pointer;border-radius:6px;display:block;margin:12px 0}
+#slider{width:100%;margin:0 0 16px}input{accent-color:#9bd8be;cursor:pointer}#note{color:#ffc98d;margin:16px 0}
+#amber{color:#f6c288}label{display:flex;align-items:center;gap:6px}#mix{max-width:100%}
+@media(max-width:760px){main{padding:18px 15px}body{font-size:14px}section{grid-template-columns:1fr;gap:12px;margin:15px 0}button,select{padding:6px 8px}#plot{height:75px}figcaption{margin-bottom:4px}}
+</style></head><body><main>
+<header><div><small>LYRIC CINEMA　 /　 相框与空镜</small><h1>床头的海</h1></div><small>19.019 秒　 /　 456 帧</small></header>
+<p>先看浪走进相框，再听海声什么时候离开房间。</p>
+<section><figure><figcaption>A　慢慢拉远<label><input type="checkbox" id="guide">标出照片四角</label></figcaption>
+<img id="pull" alt="海面渐渐缩成一张照片"><canvas width="1280" height="720" id="outline"></canvas></figure>
+<figure><figcaption>B　直接切到空房间<small>切点 N250</small></figcaption><img id="cut" alt="第 250 帧切到空卧室"></figure></section>
+<div class="row"><nav><button id="play">从头播放</button><button id="focus">回看转场</button><button id="prev">− 1 帧</button><button id="next">＋ 1 帧</button></nav><output id="time"></output></div>
+<aside><div class="row"><nav><label>试听<select id="mix"><option value="mix">成片混音</option><option value="surf">只听海浪</option><option value="room">只听房间</option><option value="short">声音跟画面一起切</option><option value="mute">静音看图</option></select></label></nav>
+<small>成片电平　<span id="amber">海浪</span>　房间　/　白线为当前位置</small></div>
+<canvas id="plot" width="2184" height="200" aria-label="两条声音轨每帧的电平曲线"></canvas><input id="slider" type="range" min="0" max="455" value="250" aria-label="成片位置">
+<nav id="jumps"><button data-n="172">字槽清空</button><button data-n="196">开始拉远</button><button data-n="220">房间声进入</button><button data-n="249">切前</button><button data-n="250">切后</button><button data-n="287">海面末帧</button><button data-n="306">空房全景</button><button data-n="455">结尾</button></nav>
+<div id="note" role="status"></div><p>切换试听后点“回看转场”，从 N172 播到 N329。用滑块、左右键或点击曲线定位。房间声刻意保留得很轻。两支成片声音相同，“声音跟画面一起切”仅供比较。页面离线可用。</p></aside>
+</main><script>
+'use strict';
+const data=__STUDIO_DATA__, $=id=>document.getElementById(id),step=2002,hz=48000,total=456;
+const raw=k=>new Int16Array(Uint8Array.from(atob(data[k]),c=>c.charCodeAt(0)).buffer);
+const surf=raw('surf'),air=raw('room');
+let n=250,ctx,source=null,task=0,anim=0;
+const base=document.createElement('canvas');base.width=2184;base.height=200;
+const g=base.getContext('2d'),xx=i=>i*(base.width-4)/455+2;
+for(const tick of [172,196,220,250,287,306]){
+ g.fillStyle='#3f5564';g.fillRect(xx(tick),0,2,200)
+}
+for(const [k,c] of [['surf','#ffc282'],['room','#9cddcb']]){
+ g.beginPath();data.levels[k].forEach((v,i)=>g.lineTo(xx(i),188-(72+v)*2.55));
+ g.strokeStyle=c;g.lineWidth=4;g.stroke()
+}
+function show(i){
+ n=Math.max(0,Math.min(455,Math.round(i)));
+ for(const k of ['pull','cut'])$(k).src='data:image/jpeg;base64,'+data[k][n];
+ $('slider').value=n;
+ $('time').textContent='N'+String(n).padStart(3,'0')+'　'+(n*step/hz).toFixed(3)+' 秒';
+ const p=$('plot').getContext('2d');p.clearRect(0,0,2184,200);p.drawImage(base,0,0);p.fillStyle='#fff7dc';p.fillRect(xx(n)-2,0,4,200);
+ const o=$('outline').getContext('2d');o.clearRect(0,0,1280,720);
+ if(n>=196&&$('guide').checked){
+  const points=data.quad[n-196];
+  o.beginPath();points.forEach(([x,y])=>o.lineTo(x,y));o.closePath();o.strokeStyle='#93f0d8';o.lineWidth=3;o.stroke();
+  o.fillStyle='#ffbc72';for(const [x,y] of points)o.fillRect(x-6,y-6,12,12)
+ }
+ document.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on',+b.dataset.n===n));
+ $('note').textContent=n<172?'两边使用同一条沙字片。先等最后一笔和沙脊退干净。':n<196?'保留完整的一秒，先看原来有字的地方。':n<220?'A 逐渐露出卡纸。B 还在岸边。':n<250?'房间的底声慢慢进入，B 还没有离开海边。':n<288?'B 已经看见空床，海声仍在。A 的画框里，水还在动。':n<306?'框内停在 N287，只有相机继续后退。':'两版回到同一取景。相框跟着墙移动，海浪已经停了。'
+}
+function stop(){
+ task++;cancelAnimationFrame(anim);
+ if(source){source.onended=null;source.stop();source.disconnect();source=null}
+ $('play').textContent='从头播放';$('focus').textContent='回看转场'
+}
+function jump(i){stop();show(i)}
+function audioTrack(mode,lo,hi){
+ const buf=ctx.createBuffer(2,(hi-lo)*step,hz);
+ for(let c=0;c<2;c++){
+  const v=buf.getChannelData(c);
+  for(let j=0;j<v.length;j++){
+   const s=lo*step+j,i=2*s+c;
+   const fade=Math.min(1,j/240,(v.length-j-1)/240);
+   const f=Math.max(0,Math.min(1,.5+(s-250*step)/480));
+   v[j]=fade*(mode==='surf'?surf[i]:mode==='room'?air[i]:mode==='short'?surf[i]*(1-f)+air[i]*f:mode==='mute'?0:surf[i]+air[i])/32768
+  }
+ }
+ return buf
+}
+async function play(focus){
+ if(source){stop();return}
+ const id=++task;
+ try{
+  if(!ctx)ctx=new AudioContext({sampleRate:hz});
+  await ctx.resume();if(id!==task)return;
+  const lo=focus?172:0,hi=focus?330:total;
+  const node=ctx.createBufferSource();node.buffer=audioTrack($('mix').value,lo,hi);node.connect(ctx.destination);
+  const when=ctx.currentTime+.06;source=node;
+  $(focus?'focus':'play').textContent='停止';
+  node.onended=()=>{if(id===task){stop();show(hi-1)}};
+  node.start(when);
+  function tick(){
+   if(id!==task)return;
+   const stamp=ctx.getOutputTimestamp?.();
+   const clock=stamp?.performanceTime?stamp.contextTime+(performance.now()-stamp.performanceTime)/1000:ctx.currentTime;
+   const j=Math.max(lo,Math.min(hi-1,lo+Math.floor((clock-when)*hz/step)));
+   if(n!==j)show(j);anim=requestAnimationFrame(tick)
+  }
+  tick()
+ }catch{stop();$('note').textContent='无法启动音频，仍可拖动滑块检查画面。'}
+}
+$('play').onclick=()=>play(false);$('focus').onclick=()=>play(true);$('mix').onchange=stop;
+$('guide').onchange=()=>show(n);$('prev').onclick=()=>jump(n-1);$('next').onclick=()=>jump(n+1);
+$('jumps').onclick=e=>{if(e.target.dataset.n)jump(+e.target.dataset.n)};
+$('slider').oninput=()=>jump(+$('slider').value);
+$('plot').onclick=e=>jump(e.offsetX/$('plot').clientWidth*455);
+document.onkeydown=e=>{if(e.target.tagName==='SELECT')return;if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();jump(n+(e.key==='ArrowLeft'?-1:1))}};
+show(n);
+</script></body></html>

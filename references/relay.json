@@ -1,0 +1,177 @@
+{
+  "width": 1280,
+  "height": 720,
+  "fps": "24000/1001",
+  "frames": 408,
+  "cuts": [
+    30,
+    57,
+    98,
+    144,
+    181,
+    212,
+    282
+  ],
+  "cues": [],
+  "impacts": [],
+  "sources": {
+    "1368": {
+      "page": "https://mixkit.co/free-stock-video/front-view-of-a-skateboarder-skating-1368/",
+      "sha256": "325560a501073922e7a2b850e5471bcd4b630381b836f1a65e6739057cf03d86",
+      "fps": "24000/1001",
+      "portrait": false
+    },
+    "744": {
+      "page": "https://mixkit.co/free-stock-video/basketball-player-dribbling-ball-744/",
+      "sha256": "dbdd38420914c340397f7dd33fcc7064ea1d06bf741cb418c453aa3c7c7982b5",
+      "fps": "24000/1001",
+      "portrait": false
+    },
+    "1367": {
+      "page": "https://mixkit.co/free-stock-video/skater-skating-in-a-bowl-ground-view-1367/",
+      "sha256": "81c6c99f973eb16b00bf86e54af64ec2828377436601613de19d5bb55e8403ad",
+      "fps": "24000/1001",
+      "portrait": false
+    },
+    "40276": {
+      "page": "https://mixkit.co/free-stock-video/low-view-of-a-boxer-punching-a-boxing-bag-40276/",
+      "sha256": "ca8f6fa5db061e66462e4cba5884b4a4b971e41875075c7412e78fe8b76d96d4",
+      "fps": "24000/1001",
+      "portrait": true
+    },
+    "2285": {
+      "page": "https://mixkit.co/free-stock-video/basketball-player-dribbling-then-dunking-2285/",
+      "sha256": "a4fd4af14f85a29ab46fb511b885b48fb7d0b0bc64aef5b2ec6ce0639f6110c7",
+      "fps": "24000/1001",
+      "portrait": true
+    },
+    "3628": {
+      "page": "https://mixkit.co/free-stock-video/urban-dancer-dancing-breakdance-3628/",
+      "sha256": "8938233875544ceb068b935e75e8481d47a4dcae858440c5a3cef875daefe184",
+      "fps": "24000/1001",
+      "portrait": true
+    },
+    "44455": {
+      "page": "https://mixkit.co/free-stock-video/skilled-basketball-player-training-dunk-44455/",
+      "sha256": "b7c625577bc551ad899a558569b5db6140842c70f9062006bc7f461a89977c84",
+      "fps": "24000/1001",
+      "portrait": false
+    },
+    "2275": {
+      "page": "https://mixkit.co/free-stock-video/a-person-doing-a-slam-dunk-2275/",
+      "sha256": "b2531eb3c89b6a2fb661d95be51784e7c8b6bc6022cf2df12baa4151c040ecdb",
+      "fps": "24/1",
+      "portrait": false
+    },
+    "452": {
+      "page": "https://mixkit.co/free-stock-video/man-breakdancing-452/",
+      "sha256": "4bc947251011c091b2c13eb3e426a79f6c95b28634467eb46fb7e74793789372",
+      "fps": "24000/1001",
+      "portrait": false
+    },
+    "444": {
+      "page": "https://mixkit.co/free-stock-video/breakdancing-444/",
+      "sha256": "804f7fbf5d8df29ce39ea5a4c09245726b702e80a3eadcb75e5a6cd15a4e7651",
+      "fps": "24000/1001",
+      "portrait": false
+    }
+  },
+  "shots": [
+    {
+      "start": 0,
+      "stop": 30,
+      "action": "抬头看向左侧",
+      "layers": [
+        {
+          "id": "1368",
+          "first": 21
+        }
+      ]
+    },
+    {
+      "start": 30,
+      "stop": 57,
+      "action": "篮球触地，回拉到左腿",
+      "layers": [
+        {
+          "id": "744",
+          "first": 125
+        }
+      ]
+    },
+    {
+      "start": 57,
+      "stop": 98,
+      "action": "滑手从左下角压低身体，冲出右边",
+      "layers": [
+        {
+          "id": "1367",
+          "first": 126
+        }
+      ]
+    },
+    {
+      "start": 98,
+      "stop": 144,
+      "action": "拳、球、手掌三栏合拍",
+      "layers": [
+        {
+          "id": "40276",
+          "first": 17
+        },
+        {
+          "id": "2285",
+          "first": 31
+        },
+        {
+          "id": "3628",
+          "first": 0
+        }
+      ]
+    },
+    {
+      "start": 144,
+      "stop": 181,
+      "action": "跟拍助跑，仰起机位",
+      "layers": [
+        {
+          "id": "44455",
+          "first": 78
+        }
+      ]
+    },
+    {
+      "start": 181,
+      "stop": 212,
+      "action": "从球框高度看球穿网",
+      "layers": [
+        {
+          "id": "2275",
+          "first": 59
+        }
+      ]
+    },
+    {
+      "start": 212,
+      "stop": 282,
+      "action": "球向下接近画边，舞者手掌压地翻起",
+      "layers": [
+        {
+          "id": "452",
+          "first": 159
+        }
+      ]
+    },
+    {
+      "start": 282,
+      "stop": 408,
+      "action": "逆光舞者接住倒立，落地后站直",
+      "layers": [
+        {
+          "id": "444",
+          "first": 891
+        }
+      ]
+    }
+  ]
+}

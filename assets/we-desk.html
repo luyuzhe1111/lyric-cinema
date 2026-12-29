@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从我们到我 · 沙字摆位</title>
+<style>
+*{box-sizing:border-box}body{max-width:1210px;margin:auto;background:#0b1a20;color:#f5f0df;padding:30px 4vw;font:15px/1.6 'Microsoft YaHei',sans-serif}
+header,.row,nav{display:flex;justify-content:space-between;gap:9px;align-items:center;flex-wrap:wrap}
+h1{font-size:clamp(29px,4vw,43px);margin:0}small{letter-spacing:.16em;color:#99d7cb}p{margin:5px 0 15px;color:#bdd1d1}button{font:inherit;border:1px solid #38545b;border-radius:6px;background:#193039;color:inherit;padding:6px 14px;cursor:pointer}
+button:hover{border-color:#9bd6ce}button:disabled{opacity:.35;cursor:default}button.on,#save{color:#102329;background:#a3dfcf}b,output{font:17px Consolas,monospace;color:#fed09b}
+canvas{width:100%;height:auto;border-radius:6px;cursor:grab;display:block;touch-action:none}canvas:active{cursor:grabbing}
+input[type=range]{width:100%;margin:14px 0;accent-color:#9edccd}input[type=checkbox]{accent-color:#a3dfcf}nav{justify-content:flex-start}section{padding-top:16px;margin-top:16px;border-top:1px solid #31454c}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:14px}label{color:#cee0de}#status{margin:10px 0;color:#a3dfcf}#status.warn{color:#ffac8a}.timing{display:flex;justify-content:space-between;gap:8px;color:#aec8cc;flex-wrap:wrap;padding-top:8px}
+@media(max-width:700px){body{padding:17px 4vw;font-size:14px}.two{grid-template-columns:1fr;gap:6px}button{padding:6px 9px}output{font-size:14px}}
+</style>
+<header><div><small>LYRIC CINEMA　 /　 沙字摆位</small><h1>从“我们”到“我”</h1></div><nav><button id="reset">恢复原位</button><button id="save">保存摆位 JSON</button></nav></header>
+<p>让第一道浪带走“们”，让“我”多留一会儿。拖动沙上的字，或用下方滑块微调。</p>
+<canvas id="map" width="662" height="226" aria-label="湿沙上的两个字和海水到达范围"></canvas>
+<div class="timing"><span>浅蓝表示海水到过的地方　·　白边表示刚刚到达</span><output id="clock"></output></div>
+<input id="frame" type="range" min="0" max="479" value="0" aria-label="底片帧号">
+<div class="row"><nav><button id="play">看冲刷</button><button id="start">两个字</button><button id="one">只剩我</button><button id="clear">冲净</button></nav><span id="times"></span></div>
+<section>
+<div class="row"><nav><button id="left">移动“我”</button><button id="right">移动“们”</button><button id="fix">就近修正</button></nav><label><input type="checkbox" id="zone"> 标出选中字可用的沙面</label></div>
+<div class="two">
+<div><div class="row"><label for="dx">左右偏移</label><b id="x"></b></div><input type="range" min="-80" max="60" id="dx" value="0"></div>
+<div><div class="row"><label for="dy">上下偏移</label><b id="y"></b></div><input type="range" min="-35" max="35" id="dy" value="0"></div>
+</div>
+<div id="status" role="status"></div>
+<p>练习时把“们”往下移 18 像素。红色显示放错区域的沟沿或笔画，点“就近修正”回到可用位置。两个字都通过后可保存参数。</p>
+<small>1931　 /　 24000 ÷ 1001 FPS　 /　 480 帧</small>
+<p>本页根据实拍的首次进水帧模拟冲刷。蓝色记录历史覆盖，不表示退潮后的水位。画布为局部示意图，实际光线、运镜和声音请看 MP4。坐标与文件都留在本机。</p>
+</section>
+<script>
+'use strict';
+const data=__STUDIO_DATA__;
+const $=id=>document.getElementById(id),[W,H]=data.size,ctx=$('map').getContext('2d');
+function bytes(str,Type){const s=atob(str),u=Uint8Array.from(s,c=>c.charCodeAt(0));return new Type(u.buffer)}
+const hit=bytes(data.arrivals,Uint16Array),parts=data.layers.map(o=>({index:bytes(o.index,Uint32Array),gain:bytes(o.gain,Float32Array),allowed:bytes(o.allowed,Uint8Array),region:bytes(o.region,Uint8Array)}));
+let off=[[0,0],[0,0]],id=1,n=0,playing=false,anim,drag=null;
+let pixel=ctx.createImageData(W,H),base=new Float32Array(W*H);
+const clip=(x,a,b)=>Math.min(b,Math.max(a,x)),slot=(x,y)=>(y+35)*141+x+80;
+let seed=325;
+for(let i=0;i<base.length;i++){
+ seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+ const x=i%W,y=i/W;
+ base[i]=149+12*y/H+8*Math.sin(x*.008+y*.019)+6*Math.sin(y*.16-x*.012)+(seed/4294967296-.5)*17
+}
+function stop(){playing=false;cancelAnimationFrame(anim);$('play').textContent='看冲刷'}
+function painting(){
+ const d=pixel.data,zone=$('zone').checked;
+ for(let j=0;j<base.length;j++){
+  const k=4*j,b=base[j],dt=n-hit[j],a=zone&&parts[id].region[j]===1;
+  if(dt>=0){let foam=clip(1-dt/5,0,1);d[k]=.4*b+130*foam;d[k+1]=.68*b+105*foam;d[k+2]=.75*b+103*foam}
+  else{d[k]=b+18;d[k+1]=b-11;d[k+2]=b-39}
+  if(a){d[k]*=.78;d[k+1]+=25;d[k+2]+=23}
+  d[k+3]=255
+ }
+ let dirty=0,notes=[];
+ for(let p=0;p<2;p++){
+  const [dx,dy]=off[p],shift=dy*W+dx,t=parts[p];let bad=0,lo=65535,hi=0;
+  for(let j=0;j<t.index.length;j++){
+   const v=t.index[j]+shift,k=4*v,h=hit[v];
+   if(!t.region[v]){bad++;d[k]=242;d[k+1]=87;d[k+2]=65}
+   else if(h>n){const m=Math.sqrt(Math.max(.07,1+t.gain[j]));for(let q=k;q<k+3;q++)d[q]*=m}
+   lo=Math.min(lo,h);hi=Math.max(hi,h)
+  }
+  dirty+=bad;
+  notes.push((p?'们':'我')+(bad?'　越界 '+bad+' 点':'　F'+lo+'–'+hi))
+ }
+ ctx.putImageData(pixel,0,0);
+ $('times').textContent=notes.reverse().join('　 /　 ');
+ $('status').className=dirty?'warn':'';
+ $('status').textContent=dirty?'有部分笔画或沟沿不在预定浪区，请修正红色部分。':'两字的位置都通过了三组阈值检查。帧区间包含沟沿与柔边。';
+ $('save').disabled=!!dirty;$('fix').disabled=!!parts[id].allowed[slot(...off[id])];
+ $('clock').textContent='F'+String(n).padStart(3,'0')+'   '+(n*1001/24000).toFixed(3)+' 秒';
+ $('frame').value=n;$('x').textContent=off[id][0]+' px';$('y').textContent=off[id][1]+' px';
+ $('dx').value=off[id][0];$('dy').value=off[id][1];
+ $('left').classList.toggle('on',id===0);$('right').classList.toggle('on',id===1)
+}
+function jump(i){stop();n=i;painting()}
+function edit(i){stop();id=i;n=0;painting()}
+function move(x,y){off[id]=[clip(Math.round(x),-80,60),clip(Math.round(y),-35,35)];jump(0)}
+$('play').onclick=()=>{
+ if(playing){stop();return}
+ if(n===479)n=0;
+ const start=n,clock=performance.now();playing=true;$('play').textContent='暂停';
+ function tick(t){
+  if(!playing)return;
+  n=Math.min(479,start+Math.floor(Math.max(0,t-clock)*24/1001));painting();
+  if(n<479)anim=requestAnimationFrame(tick);else stop()
+ }
+ anim=requestAnimationFrame(tick)
+};
+$('frame').oninput=()=>jump(+$('frame').value);
+$('start').onclick=()=>jump(0);$('one').onclick=()=>jump(178);$('clear').onclick=()=>jump(460);
+$('left').onclick=()=>edit(0);$('right').onclick=()=>edit(1);
+$('zone').onchange=()=>jump(0);$('dx').oninput=$('dy').oninput=()=>move(+$('dx').value,+$('dy').value);
+$('fix').onclick=()=>{
+ const [a,b]=off[id];let best=Infinity,pair;
+ for(let y=-35;y<=35;y++)for(let x=-80;x<=60;x++){
+  if(!parts[id].allowed[slot(x,y)])continue;
+  const d=(x-a)**2+(y-b)**2;
+  if(d<best){best=d;pair=[x,y]}
+ }
+ move(...pair)
+};
+$('reset').onclick=()=>{off=[[0,0],[0,0]];$('zone').checked=false;edit(1)};
+function xy(e){const b=$('map').getBoundingClientRect();return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]}
+$('map').onpointerdown=e=>{
+ const [x,y]=xy(e);let closest=30*30,k=-1;
+ parts.forEach((p,i)=>{for(const j of p.index){
+  const d=(x-j%W-off[i][0])**2+(y-Math.floor(j/W)-off[i][1])**2;
+  if(d<closest){closest=d;k=i}
+ }});
+ if(k<0)return;
+ edit(k);drag=[x,y,...off[k]];$('map').setPointerCapture(e.pointerId)
+};
+$('map').onpointermove=e=>{if(drag){const [x,y]=xy(e),[a,b,u,v]=drag;move(u+x-a,v+y-b)}};
+$('map').onpointerup=$('map').onpointercancel=$('map').onlostpointercapture=()=>{drag=null};
+$('save').onclick=()=>{
+ if($('save').disabled)return;
+ const a=document.createElement('a');a.download='we-layout.json';
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({scene:'we-1931-v1',offsets:off},null,2)],{type:'application/json'}));a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+};
+painting()
+</script></html>

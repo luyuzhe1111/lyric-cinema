@@ -9,7 +9,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-import OpenEXR
+
 
 
 def water(bgr, f, p, times, values):
@@ -58,6 +58,7 @@ def over(bgr, rgba, mask):
 
 
 def main():
+    import OpenEXR
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("config", type=Path)
     cli.add_argument("video", type=Path)
@@ -66,8 +67,11 @@ def main():
     cli.add_argument("--ffmpeg", default="ffmpeg")
     cli.add_argument("--probe", default="ffprobe")
     cli.add_argument("--sand",action="store_true",help="Static relief, cumulative erosion and clean tail")
+    cli.add_argument("--carve",action="store_true",help="With --sand, rebuild relief from each growing stroke until hold")
     cli.add_argument("--inspect", type=int, nargs="+", default=[], help="source frames for crop comparisons")
     o = cli.parse_args()
+    if o.carve and not o.sand:
+        cli.error("--carve requires --sand")
     p = json.loads(o.config.read_text(encoding="utf-8-sig"))
     with o.video.open("rb") as stream:
         if hashlib.file_digest(stream, "sha256").hexdigest() != p["sha256"]:
@@ -102,6 +106,9 @@ def main():
         if footprint[:,:x[0]].any() or footprint[:,x[-1]+1:].any():
             cli.error("Extend keys to include displaced sand.")
         removed = np.zeros((h,w), np.uint8)
+        if o.carve:
+            from trace_layers import carve_layers
+            layers = carve_layers(o.ink,p,alpha,light,d)
         stop = p["sand"]["stop"]
         if stop < p["stop"]:
             cli.error("Clean tail cannot end before erosion.")
@@ -133,8 +140,14 @@ def main():
                     raise ValueError(f"Short plate at source frame {f}")
                 plate = np.frombuffer(raw,np.uint8).reshape(h,w,3)
                 if o.sand:
+                    exr_index = p["hold"]
+                    if o.carve and b <= p["hold"]:
+                        alpha, light = next(layers)
+                        exr_index = b
                     if f < p["stop"]:
                         cv2.max(removed,water(plate,f,p,times,values),dst=removed)
+                        if o.carve and b <= p["hold"] and removed[footprint].any():
+                            raise ValueError("The wave enters the letter before the writing ends. Retime the strokes.")
                         if not cv2.imwrite(str(d/"matte"/f"erase_{b:04}.png"),removed):
                             raise OSError("Mask write failed")
                         out = apply_sand(plate,light,removed)
@@ -146,7 +159,7 @@ def main():
                         out = plate
                     total = float(alpha.sum())
                     visible = float((alpha*(1-removed.astype(np.float32)/255)).sum())
-                    rows.writerow([f,b-1,b,p["hold"],round(total,3),round(visible,3),round(visible/total,6)])
+                    rows.writerow([f,b-1,b,exr_index,round(total,3),round(visible,3),round(visible/total,6) if total else ""])
                     if f in o.inspect and not cv2.imwrite(str(d/f"F{f}.png"),out):
                         raise OSError("Inspection write failed")
                     enc.stdin.write(out.tobytes())

@@ -1,0 +1,108 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>离地 · 动作剪辑练习</title>
+<style>
+*{box-sizing:border-box}body{background:#101415;color:#f7f4eb;font:15px/1.55 "Microsoft YaHei",sans-serif;margin:0}main{max-width:1250px;margin:auto;padding:24px}
+header,nav,.row{display:flex;align-items:center;flex-wrap:wrap;gap:9px}header{justify-content:space-between;margin-bottom:22px}
+h1{font-size:27px;line-height:1.3;letter-spacing:1px;margin:0}h2{margin:0 0 12px;font-size:23px}small,.sub{color:#b1bdbd}small{font-size:13px}header small{letter-spacing:2px;color:#c2e966}
+section{display:grid;grid-template-columns:minmax(0,1fr) 324px;gap:26px}aside{padding:22px;background:#1d2526;border-radius:12px}p{margin:0 0 16px}
+button,select{border:1px solid #455151;color:inherit;background:#20292a;border-radius:7px;cursor:pointer;padding:8px 13px;font:inherit}button[aria-pressed=true],button.primary{background:#cbef79;color:#142304;border-color:#cbef79;font-weight:bold}button:hover{border-color:#cbef79}button:focus-visible{outline:2px solid white}
+canvas{width:100%;display:block;background:black;aspect-ratio:16/9}input[type=range]{width:100%;accent-color:#cbef79;margin:12px 0;cursor:pointer}
+.row{justify-content:space-between}.row div{display:flex;gap:6px;align-items:center}output,b,#delta{font-variant-numeric:tabular-nums;color:#c8e87c}
+#under{margin-top:9px;font-size:14px}.sub{font-size:14px}#controls label{display:block;margin:14px 0 1px}#controls output{float:right}#save{margin-top:16px}
+#details{border-top:1px solid #3a484a;padding:16px 0;margin-top:17px}#points{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:970px){section{grid-template-columns:1fr}main{padding:14px}aside{padding:15px}button,select{padding:6px 9px}header{gap:14px;margin-bottom:14px}}
+</style>
+<main><header><div><small>动作剪辑练习　/　23.976 FPS</small><h1>离地</h1></div><nav id="tabs"></nav></header>
+<section><article><canvas id="frame" width="960" height="540" aria-label="当前剪辑画面"></canvas>
+<div id="under" class="row"><b id="index">正在载入</b><span id="source"></span></div>
+<input id="scrub" type="range" min="104" max="137" value="116" aria-label="成片位置">
+<div class="row"><div><button id="prev" aria-label="后退一帧">−1</button><button id="play" class="primary">循环看</button><button id="next" aria-label="前进一帧">+1</button><select id="speed" aria-label="速度"><option value="1">原速</option><option value=".5">半速</option><option value=".25" selected>四分之一速</option></select></div><button id="center">回到落点</button></div>
+<div id="details" class="sub">无声逐帧练习。左右键走一帧，空格播放或暂停。N 为成片帧号，F 为该条素材的帧号。原速对照请看 relay.mp4。</div>
+</article>
+<aside><h2 id="heading"></h2><p class="sub" id="note"></p>
+<div id="controls"><div id="points"><button id="aligned">同拍</button><button id="spread">错开</button></div>
+<label for="a">左　出拳 <output id="oa"></output></label><input id="a" type="range" min="-6" max="6" value="0">
+<label for="b">中　球触地 <output id="ob"></output></label><input id="b" type="range" min="-6" max="6" value="0">
+<label for="c">右　手撑地 <output id="oc"></output></label><input id="c" type="range" min="-6" max="6" value="0">
+<div id="delta"></div><small>正数让动作晚到，负数让动作早到。只改变当前预览。</small><br><button id="save">保存三栏剪辑表</button></div>
+<div id="pair" hidden><div id="points2"><button id="before">切前一帧</button> <button id="after">切入首帧</button></div><p id="question" style="margin-top:20px"></p></div>
+</aside></section></main>
+<script>
+const data=__STUDIO_DATA__;
+const $=id=>document.getElementById(id),ctx=$('frame').getContext('2d'),images={},keys=['a','b','c'];
+const lessons=[
+ [116,'三栏同拍','三个动作落在一起','先看“错开”，再按“同拍”。观察拳套伸到最远处、球贴地和手撑地。选一栏拖动 2 帧，看看哪一栏先抢走视线。'],
+ [57,'球 → 滑板','接住视线','视线跟着篮球回到左边。下一镜从左下方接住视线，身体向右滑行。','先盯着球，切后再找人。这里保留了画面中的位置，随着主体变换，运动方向也可以改变。'],
+ [181,'扣篮','接住举球','先在室内跟着球员起跳，再到外场靠近篮框看球。两次运动发生在不同场地。','只看球心和伸直的手臂。切后球变大，手臂仍在引导视线。试想用它报道同一场比赛会产生什么误解。'],
+ [212,'球 → 手掌','向下，接着撑起','让球接近画面下沿，下一镜直接落在支撑手。短暂停住再看身体怎么翻起。','谁接住了向下的重量？注意篮球还在画面里时就已经切换。'],
+ [282,'倒立换人','靠姿势换场','先找支撑手，再看两个人抬起的腿。亮墙换成逆光空间，向右上方伸展的轮廓仍在。','切入时两只手的位置并不完全重合。半速和原速各放一遍，比较视线落点。']
+];
+let mode=0,n=116,id=0,ready=false;
+function stop(){cancelAnimationFrame(id);id=0;$('play').textContent='循环看'}
+function offsets(){return keys.map(k=>+$(k).value)}
+function draw(v){
+ n=Math.min(+$('scrub').max,Math.max(+$('scrub').min,v));$('scrub').value=n;
+ if(!ready)return;
+ const c=lessons[mode][0],o=offsets();
+ if(!mode){
+  const ids=[];
+  for(let i=0;i<3;i++){
+   const x=i*321,p=n-o[i];
+   ctx.drawImage(images[p],x,0,318,540,x,0,318,540);
+   if(i<2){ctx.fillStyle='#080808';ctx.fillRect(x+318,0,3,540)}
+   const f=data.shots[3].layers[i].first+p-98;
+   ids.push('F'+f);$('o'+keys[i]).textContent=(o[i]>0?'+':'')+o[i]+' 帧 · N'+(116+o[i])
+  }
+  const d=Math.max(...o)-Math.min(...o);
+  $('delta').textContent='首尾相隔 '+d+' 帧，约 '+(d*1001/24).toFixed(1)+' 毫秒';
+  $('source').textContent=ids.join('   /   ');
+  $('aligned').setAttribute('aria-pressed',o.every(e=>e===0));$('spread').setAttribute('aria-pressed',o.join()==='-5,0,5')
+ }else{
+  ctx.drawImage(images[n],0,0);
+  const s=data.shots.find(s=>s.start<=n&&s.stop>n),l=s.layers[0];
+  $('source').textContent='素材 '+l.id+'　F'+(l.first+n-s.start)
+ }
+ $('index').textContent='N'+n+'　'+(n*1001/24000).toFixed(3)+' s　'+(n===c?(mode?'切入':'基准帧'):(n>c?'+':'')+(n-c)+' 帧')
+}
+function go(v){stop();draw(v)}
+function select(i){
+ mode=i;
+ const [c,tab,title,copy,q]=lessons[i];
+ $('scrub').min=c-12;$('scrub').max=i?c+11:137;
+ $('heading').textContent=title;$('note').textContent=copy;$('question').textContent=q||'';
+ $('controls').hidden=!!i;$('pair').hidden=!i;
+ $('center').textContent=i?'回到切点':'回到落点';
+ [...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ go(c)
+}
+lessons.forEach((l,i)=>{const b=document.createElement('button');b.textContent=l[1];b.onclick=()=>select(i);$('tabs').appendChild(b)});
+$('prev').onclick=()=>go(n-1);$('next').onclick=()=>go(n+1);$('center').onclick=$('after').onclick=()=>go(lessons[mode][0]);$('before').onclick=()=>go(lessons[mode][0]-1);
+$('scrub').oninput=e=>go(+e.target.value);
+for(const k of keys)$(k).oninput=()=>go(n);
+function set(o){keys.forEach((k,i)=>$(k).value=o[i]);go(116)}
+$('aligned').onclick=()=>set([0,0,0]);$('spread').onclick=()=>set([-5,0,5]);
+$('speed').onchange=stop;
+$('play').onclick=()=>{
+ if(id)return stop();
+ if(!ready)return;
+ const t=performance.now(),lo=+$('scrub').min,len=+$('scrub').max-lo+1;
+ $('play').textContent='暂停';
+ function animate(now){draw(lo+(Math.floor((now-t)*24/1001*(+$('speed').value))%len));id=requestAnimationFrame(animate)}
+ animate(t)
+};
+document.onkeydown=e=>{
+ if(['INPUT','SELECT','BUTTON'].includes(e.target.tagName))return;
+ if(['ArrowLeft','ArrowRight',' '].includes(e.key)){e.preventDefault();if(e.key===' ')$('play').click();else go(n+(e.key==='ArrowLeft'?-1:1))}
+};
+$('save').onclick=()=>{
+ const rows=['栏,素材,预览开始N,预览末N,源入F,源末F,变化帧,落点N,落点F'];
+ offsets().forEach((o,i)=>{
+  const l=data.shots[3].layers[i];
+  rows.push([['左','中','右'][i],l.id,104,137,l.first+6-o,l.first+39-o,o,116+o,l.first+18].join(','))
+ });
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='relay-test.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+};
+select(0);
+Promise.all(Object.entries(data.frames).map(async([k,f])=>{const im=images[k]=new Image();im.src=f;await im.decode()})).then(()=>{ready=true;draw(n)}).catch(()=>{$('index').textContent='图片解码失败，请重新生成页面'});
+</script></html>

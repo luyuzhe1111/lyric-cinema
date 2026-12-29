@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鸟飞走后 · 取景练习</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102327;color:#f4eada;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1220px;margin:auto;padding:26px}
+header,.row,.labels{display:flex;align-items:center;flex-wrap:wrap;gap:9px}header,.labels{justify-content:space-between}
+h1{font:normal 32px "STSong","SimSun",serif;letter-spacing:.1em;margin:6px 0}
+small,.dim{font-size:14px;color:#b2cac8}.amber{color:#ffd298}.sea{color:#84e2d8}
+#desk{display:grid;grid-template-columns:1fr 1fr 1.86fr;gap:18px;margin-top:20px}
+canvas{width:100%;display:block;margin:8px 0;border-radius:5px;background:#193940}
+button{font:inherit;padding:6px 13px;border-radius:8px;color:inherit;background:#1d383a;border:1px solid #477170;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#315254;border-color:#b7d5cb}
+button:disabled{opacity:.6;cursor:wait}
+#json{background:#ffd298;color:#162c30;border-color:#ffd298}
+input{width:100%;margin:11px 0;accent-color:#ffd298;cursor:pointer}
+#stats,#read{font-variant-numeric:tabular-nums}
+#note{color:#fed29d;min-height:3.4em;margin:8px 0 0}
+#chart{margin-top:16px}
+footer{border-top:1px solid #426466;margin-top:14px;padding-top:13px}
+@media(max-width:880px){#desk{grid-template-columns:1fr 1fr;gap:12px}aside{grid-column:1/-1}main{padding:13px;max-width:610px}header{gap:3px}h1{font-size:26px}button{padding:5px 9px}}
+</style></head>
+<body><main>
+<header><h1>鸟飞走后</h1><div class="dim">竖屏取景练习　/　海边末镜　·　107 帧　·　静音</div></header>
+<div id="desk">
+<section><div class="labels"><span class="sea">固定机位</span><small id="left"></small></div><canvas id="still" width="405" height="720"></canvas></section>
+<section><div class="labels"><span class="amber">我的取景</span><small id="right"></small></div><canvas id="mine" width="405" height="720"></canvas></section>
+<aside>
+<div class="labels"><span>横幅参考</span><small>青框固定　橙框可调</small></div>
+<canvas id="wide" width="640" height="360"></canvas>
+<div class="row"><button id="stay">不跟</button><button id="release">跟一段</button><button id="follow">跟到底</button></div>
+<div class="labels"><label for="stop">减速中心</label><span class="amber" id="at"></span></div>
+<input id="stop" type="range" min="31" max="91" value="58" step="1">
+<div id="stats"></div>
+<div id="note" role="status">正在载入本地画面…</div>
+</aside></div>
+<canvas id="chart" width="1140" height="52" aria-label="鸟的暗部轮廓在画面内的状态"></canvas>
+<div class="labels"><span id="read"></span><small>青色为完整　橙色为触边　灰色为空镜</small></div>
+<input id="seek" type="range" min="0" max="106" value="60" aria-label="末镜帧">
+<div class="row"><button id="play">播放</button><button id="prev">−1</button><button id="next">+1</button><button id="begin">入镜</button><button id="wing">展开</button><button id="edge">触边</button><button id="gone">飞离</button><label><input style="width:auto" type="checkbox" id="slow"> 半速</label></div>
+<footer><div class="row"><button id="json">保存取景 JSON</button><button id="csv">导出逐帧 CSV</button><small>在桌面选择跟多久，按教程生成有声成片。此页只显示压缩预览。</small></div></footer>
+</main>
+<script>
+'use strict';
+const data=__STUDIO_DATA__;
+const $=id=>document.getElementById(id),images=[],count=data.frames.length,rate=24000/1001;
+let i=60,stop=58,ok=false,playing=false,task=0;
+const actions=['空镜','触边','完整'],modes={stay:31,release:58,follow:91};
+const current=()=>data.moves[stop-31];
+function render(k){
+ if(!ok)return;
+ i=Math.max(0,Math.min(count-1,k));
+ const m=current(),fixed=data.moves[0],photo=images[i];
+ $('seek').value=i;
+ for(const [id,track] of [['still',fixed],['mine',m]]){
+  const g=$(id).getContext('2d');
+  g.imageSmoothingQuality='high';g.drawImage(photo,track.x[i]/2,0,202.5,360,0,0,405,720)
+ }
+ const g=$('wide').getContext('2d');g.drawImage(photo,0,0);
+ g.lineWidth=2.5;
+ for(const [path,color] of [[fixed,'#84e2d8'],[m,'#ffd298']]){
+  g.strokeStyle=color;g.strokeRect(path.x[i]/2+1.5,1.5,199.5,357)
+ }
+ $('left').textContent=actions[fixed.stage[i]];$('right').textContent=actions[m.stage[i]];
+ $('at').textContent='i '+stop+'　·　横移 '+(m.x.at(-1)-230).toFixed(1)+' px';
+ $('stats').textContent='飞离 N'+(data.cut+m.empty)+'　空镜 '+((count-m.empty)/rate).toFixed(2)+' 秒　最快 '+m.peak.toFixed(1)+' px/帧';
+ $('note').textContent=m.returns.length?'注意，N'+m.returns.map(k=>k+data.cut).join('、N')+' 的轮廓又变完整或重新出现。逐帧检查翼尖。':'从首次触边到离开，轮廓没有重新变完整。';
+ $('read').textContent='末镜 i '+i+'　原片 F'+data.frames[i]+'　成片 N'+(data.cut+i)+'　'+((data.cut+i)/rate).toFixed(3)+' 秒';
+ const c=$('chart').getContext('2d'),w=1140/count;
+ c.clearRect(0,0,1140,52);
+ m.stage.forEach((v,j)=>{c.fillStyle=['#496467','#edac67','#65bbaf'][v];c.fillRect(j*w,14,w-.9,24)});
+ c.fillStyle='#fff';c.fillRect((i+.5)*w-1.75,0,3.5,52);
+ for(const key in modes)$(key).setAttribute('aria-pressed',String(stop===modes[key]))
+}
+function pause(){playing=false;cancelAnimationFrame(task);$('play').textContent='播放'}
+function jump(n){pause();render(n)}
+function set(v){stop=Number(v);$('stop').value=stop;render(i)}
+for(const key in modes)$(key).onclick=()=>set(modes[key]);
+$('stop').oninput=e=>set(e.target.value);$('seek').oninput=e=>jump(+e.target.value);
+$('prev').onclick=()=>jump(i-1);$('next').onclick=()=>jump(i+1);
+$('begin').onclick=()=>jump(0);$('wing').onclick=()=>jump(49);
+$('edge').onclick=()=>jump(current().edge);$('gone').onclick=()=>jump(current().empty);
+$('slow').onchange=pause;
+$('play').onclick=()=>{
+ if(playing){pause();return}
+ const t=performance.now(),j=i===count-1?0:i;
+ playing=true;$('play').textContent='暂停';
+ function tick(now){
+  const k=j+Math.floor((now-t)*rate/($('slow').checked?2000:1000));
+  if(k!==i)render(k);
+  if(k>=count-1)pause();else task=requestAnimationFrame(tick)
+ }
+ tick(t)
+};
+function save(file,text,type){
+ const a=document.createElement('a');a.download=file;a.href=URL.createObjectURL(new Blob([text],{type}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+$('json').onclick=()=>save('bird-'+stop+'.json',JSON.stringify({scene:'bird-1906-v1',stop}),'application/json');
+$('csv').onclick=()=>{
+ const m=current(),rows=['N,F,i,crop_left,state,x0,y0,x1,y1'];
+ data.frames.forEach((f,k)=>rows.push([data.cut+k,f,k,m.x[k],m.stage[k],...(data.boxes[k]||['','','',''])].join(',')));
+ save('bird-'+stop+'.csv',rows.join('\r\n'),'text/csv')
+};
+const inputs=[...document.querySelectorAll('button,input')];inputs.forEach(e=>e.disabled=true);
+async function openDesk(){
+ const loading=[];
+ for(const src of data.pics){
+  const p=new Image();
+  loading.push(new Promise((resolve,reject)=>{p.onload=resolve;p.onerror=reject}));
+  p.src='data:image/jpeg;base64,'+src;images.push(p)
+ }
+ await Promise.all(loading);
+ inputs.forEach(e=>e.disabled=false);ok=true;render(i)
+}
+openDesk().catch(()=>$('note').textContent='本地图片无法解码，请重新解压后打开 desk.html。');
+</script></body></html>

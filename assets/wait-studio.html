@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>等你 · 沙上手记</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#142b30;color:#eee7d7;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1050px;margin:auto;padding:clamp(14px,3vw,38px);display:grid;grid-template-columns:minmax(270px,360px) 1fr;gap:clamp(20px,4vw,56px)}
+h1{font:normal 34px/1.4 "STSong","SimSun",serif;letter-spacing:.1em;margin:4px 0 10px}p{margin:5px 0 15px}small,.meta{color:#afc9c5;font-size:13px;letter-spacing:.04em}
+button,a,label.file{display:inline-block;color:inherit;background:#203c40;border:1px solid #557170;border-radius:7px;padding:7px 13px;font:inherit;text-decoration:none;cursor:pointer}
+button:hover,a:hover,label.file:hover{background:#34545a}button:disabled{cursor:default;opacity:.4}
+#render,#download{background:#efc692;color:#162d30;border:0;font-weight:650;padding:10px 17px} [hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:17px 0 0}
+.pad{width:100%;aspect-ratio:1;display:block;touch-action:none;user-select:none;cursor:crosshair;border-radius:8px;margin:7px 0;background:#d9c5a6}
+.side{align-self:start;position:sticky;top:15px}#frame,video{display:block;width:100%;aspect-ratio:9/16;border-radius:9px;background:#102326}
+#seek,progress{display:block;width:100%;margin:12px 0}input,progress{accent-color:#f1c18c}#radius{width:112px;vertical-align:middle}
+aside{padding:13px 0;border-top:1px solid #395659;margin-top:14px}#time{font-variant-numeric:tabular-nums}
+#msg,#info{font-size:14px;color:#e2cead;min-height:1.6em}.note{color:#c3d5ce}
+@media(max-width:740px){main{grid-template-columns:1fr;max-width:535px}.side{position:static}#frame,video{width:min(100%,29vh);margin:auto}.pads{gap:9px}button,a,label.file{padding:6px 10px}}
+button[aria-pressed=true]{background:#c2ded4;color:#152b2d;border-color:#c2ded4}
+#choices .row{margin:7px 0}#choices button{font-size:14px;padding:5px 10px}
+#position{color:#b0cdc8;font-size:14px}#story{margin:6px 0;font-size:14px;color:#f5d6ae}
+#choices{padding-bottom:8px;border-bottom:1px solid #395659}
+body.short .pad{max-width:225px}body.short .pads{margin-top:8px}
+body.short h1{font-size:28px}body.short main{padding-top:15px}
+</style></head>
+<body><main>
+<section class="side">
+<canvas id="frame" width="720" height="1280" aria-label="海岸画面"></canvas>
+<video id="player" controls playsinline hidden></video>
+<div id="scrub">
+<input type="range" id="seek" min="0" max="479" value="24" aria-label="预览帧">
+<div class="row"><button id="play">播放</button><button id="prev" aria-label="上一帧">−1</button><button id="next" aria-label="下一帧">+1</button><span id="time" class="meta"></span></div>
+<div class="row"><button id="first">开头</button><button id="a">第一道浪</button><button id="b">只剩左字</button><button id="c">字迹冲净</button></div>
+<div id="inspect" hidden>
+<div id="position"></div>
+<div id="match" hidden><div class="row"><button id="marked">有字 N24</button><button id="empty">空沙 N347</button><button id="bridge">看末段</button></div></div>
+<div class="row"><button id="leave">切出</button><button id="return">切回</button><button id="second">第二道浪</button></div>
+</div>
+<small>预览无声，可拖动逐帧看。合成后可听海声。</small></div>
+<div class="row"><button id="back" hidden>返回书写</button><a id="download" hidden>保存 MP4</a></div>
+</section>
+<section>
+<div class="meta" id="duration">沙上手记　/　20.020 秒　·　9∶16</div>
+<h1>潮水先带走右边的字</h1>
+<p class="note">右边的字先被冲掉。左边留给你想多看一会儿的那个字。</p>
+<div id="tools">
+<div id="choices" hidden>
+<div class="row">片长 <button id="len10">10 秒内</button><button id="len12">12 秒内</button><button id="len15">15 秒内</button><button id="len20">原时长</button></div>
+<div class="row">剪法 <button id="sand">湿沙</button><button id="rock">礁石</button><button id="close">切近</button><button id="jump">跳切</button></div>
+<div id="ends" hidden><div class="row">回到空沙 <button id="stone">水纹</button><button id="tree">木台</button><button id="still">定镜</button><button id="drift">右移</button></div></div>
+<div id="story"></div>
+<small><span id="guide">前两种插入实拍空镜，后两种直接回到下一道浪。切换剪法保留笔迹。</span></small>
+</div>
+<div class="row"><button id="wait">等你</button><button id="we">我们</button><button id="blank">两格清空</button><button id="undo">撤销</button></div>
+<div class="pads">
+<div>左字　<small>第二道浪</small><canvas id="p0" class="pad" width="480" height="480" aria-label="左字书写区"></canvas><button id="clear0">清左格</button></div>
+<div>右字　<small>第一道浪</small><canvas id="p1" class="pad" width="480" height="480" aria-label="右字书写区"></canvas><button id="clear1">清右格</button></div>
+</div>
+<aside>
+<div class="row"><label>新笔粗细 <input type="range" min="1.6" max="3.3" step=".1" value="2.4" id="radius"></label><span id="size">2.4</span>
+<label><input type="checkbox" id="intro" checked>开场补完最后一笔</label></div>
+<div id="info"></div>
+<div class="row"><button id="save">保存笔迹</button><button id="open">载入笔迹</button><button id="map">保存剪辑表</button><input type="file" id="file" accept=".json" hidden></div>
+<small>先清一格再写。抬手落笔，每次可撤销一步。只写一格也可以。网页不会上传或自动保存笔迹。</small>
+</aside></div>
+<div class="row"><button id="render" disabled>合成有声 MP4</button><button id="cancel" hidden>停止合成</button></div>
+<progress id="progress" max="480" hidden></progress><div role="status" id="msg"></div>
+</section></main>
+<script>
+'use strict';
+const DATA=__STUDIO_DATA__;
+const $=id=>document.getElementById(id), W=720,H=1280,sourceCount=480,rate=24000/1001,Z=16/9;
+let N=sourceCount,edition='20',mode='sand',plan=null;
+const originalAudio=DATA.audio,labels={sand:'湿沙',rock:'礁石',close:'切近',jump:'跳切'};
+function at(n){return plan?plan.styles[mode][n]:['1931',n,1]}
+function mapFrame(f){
+ if(!plan)return f;
+ const n=plan.styles[mode].findIndex(a=>a[0]==='1931'&&a[1]===f);
+ if(n<0)throw Error('关键动作不在成片内。');
+ return n
+}
+function insertMode(){return !!plan&&(mode==='rock'||mode==='sand')}
+const ends={stone:'水纹',tree:'木台',still:'定镜',drift:'右移'};
+let tail='';
+function selectCut(length,style,ending=''){
+ if(busy||drawing||downloadURL)return;
+ stop();edition=length;mode=style;tail=ending;
+ plan=tail?DATA.ends[tail]:DATA.short[length]||null;
+ N=plan?plan.styles[mode].length:sourceCount;
+ DATA.audio=tail?DATA.tailAudio:plan?plan.audio:originalAudio;
+ $('seek').max=N-1;$('progress').max=N;
+ $('duration').textContent='等你　/　'+(N/rate).toFixed(3)+' 秒　·　'+N+' 帧　·　9∶16';
+ for(const k of ['10','12','15','20'])$('len'+k).setAttribute('aria-pressed',!tail&&k===length);
+ for(const k in labels){$(k).disabled=!plan;$(k).setAttribute('aria-pressed',!tail&&!!plan&&mode===k)}
+ $('leave').disabled=!plan;$('return').disabled=!insertMode();
+ $('leave').textContent=insertMode()?'切出':'剪口';
+ $('story').textContent=plan?'N'+plan.leave+' '+(insertMode()?'切到'+labels[mode]+'，N'+(plan.leave+plan.span)+' 回到沙字':mode==='close'?'切近到 132%':'同景别跳切')+'　·　原速保留两次冲刷':'一镜到底，保留完整等待。';
+ if(DATA.ends){
+  for(const k in ends)$(k).setAttribute('aria-pressed',tail===k);
+  $('match').hidden=!tail;
+  if(tail)$('story').textContent='N120 湿沙　→　N152 回岸　→　N253 '+ends[tail]+'　→　N323 空沙';
+ }
+ updateInfo();status();go(tail?253:plan?plan.leave:24)
+}
+function setupCuts(){
+ if(!DATA.short)return;
+ document.body.classList.add('short');
+ document.title='等你 · 短片剪辑台';
+ document.querySelector('h1').textContent='等你 · 短片剪辑台';
+ document.querySelector('.note').hidden=true;
+ $('choices').hidden=false;$('inspect').hidden=false;
+ for(const k of ['10','12','15','20'])$('len'+k).onclick=()=>selectCut(k,mode);
+ for(const k in labels)$(k).onclick=()=>selectCut(edition,k);
+ $('leave').onclick=()=>go(plan.leave);$('return').onclick=()=>go(plan.leave+plan.span);
+ $('second').onclick=()=>go(mapFrame(layers[0]?.half??324));
+ if(DATA.ends){
+  document.title=document.querySelector('h1').textContent='退潮之后 · 回到空沙';
+  $('ends').hidden=false;
+  $('guide').textContent='“回到空沙”四版均为 14.97 秒。点上两行可返回普通剪法。对照有字和空沙时，两帧使用同一张海岸底图。';
+  for(const k in ends)$(k).onclick=()=>selectCut('12','sand',k);
+  $('marked').onclick=()=>go(24);$('empty').onclick=()=>go(347);$('bridge').onclick=()=>go(199);
+ }
+ selectCut('12','sand',DATA.ends?'still':'');go(24)
+}
+const frame=$('frame'),ctx=frame.getContext('2d',{alpha:false});
+ctx.imageSmoothingQuality='high';
+const cap=(a,x,b)=>Math.max(a,Math.min(x,b)),copy=x=>JSON.parse(JSON.stringify(x));
+const hitBytes=Uint8Array.from(atob(DATA.hit),c=>c.charCodeAt(0)),hits=new DataView(hitBytes.buffer);
+const [cx,cy,ex,ey]=DATA.crop,cw=ex-cx;
+const [[xx,xy],[yx,yy]]=DATA.basis,det=xx*yy-xy*yx;
+let paths=copy(DATA.presets[0]),layers=[],drawing=null,busy=false,conf=null,canceled=false,downloadURL='',playing=false,ticket=0;
+let cursor=24,historyList=[],ready=false;
+
+function pad(j){
+ const p=$('p'+j),g=p.getContext('2d');
+ g.setTransform(4.8,0,0,4.8,0,0);g.clearRect(0,0,100,100);
+ g.strokeStyle='#a99172';g.lineWidth=.25;g.setLineDash([1.4,2]);
+ g.beginPath();g.moveTo(50,0);g.lineTo(50,100);g.moveTo(0,50);g.lineTo(100,50);g.stroke();g.setLineDash([]);
+ g.fillStyle='#63462f';
+ for(const s of paths[j])visit(s,1,(x,y,r)=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()})
+}
+// Resample by distance. Pen-up jumps never become engraved lines.
+function visit(s,t,stamp){
+ const lengths=[0];
+ for(let i=1;i<s.length;i++)lengths.push(lengths[i-1]+Math.hypot(s[i][0]-s[i-1][0],s[i][1]-s[i-1][1]));
+ if(t<=0)return;
+ stamp(...s[0]);
+ const target=t*lengths.at(-1);
+ for(let i=1;i<s.length;i++){
+  const len=lengths[i]-lengths[i-1],end=Math.min(target-lengths[i-1],len);
+  if(!len)continue;
+  if(end<=0)break;
+  const n=Math.ceil(end/.38),a=s[i-1],b=s[i];
+  for(let m=1;m<=n;m++){
+   const q=m*end/(n*len);
+   stamp(a[0]+q*(b[0]-a[0]),a[1]+q*(b[1]-a[1]),a[2]+q*(b[2]-a[2]))
+  }
+  if(end<len)break
+ }
+}
+const D=224,sideName=['左','右'];
+function trace(j,fraction){
+ const dist=new Float32Array(D*D).fill(6);
+ function stamp(x,y,r){
+  const u=(x+6)*2,v=(y+6)*2,b=(r+3)*2;
+  for(let h=Math.ceil(v-b);h<=v+b;h++)for(let w=Math.ceil(u-b);w<=u+b;w++){
+   const k=h*D+w,d=Math.sqrt((u-w)**2+(v-h)**2)*.5-r;
+   if(d<dist[k])dist[k]=d
+  }
+ }
+ paths[j].forEach((s,i)=>visit(s,Array.isArray(fraction)?fraction[i]:(i===paths[j].length-1?fraction:1),stamp));
+ return dist
+}
+function engrave(j,fraction=1){
+ if(!paths[j].length)return null;
+ const dist=trace(j,fraction),[ox,oy]=DATA.origins[j],baseX=Math.floor((ox-DATA.left-30)*Z),baseY=Math.floor((oy-10)*Z);
+ const w=250,h=158,plate=document.createElement('canvas');plate.width=w;plate.height=h;
+ const g=plate.getContext('2d'),img=g.createImageData(w,h),pixels=img.data;
+ const data=[],mass=new Float64Array(sourceCount);let clean=0,first=sourceCount;
+ for(let row=0;row<h;row++)for(let col=0;col<w;col++){
+  const x=(baseX+col+.5)/Z+DATA.left-.5,y=(baseY+row+.5)/Z-.5;
+  const u=((x-ox)*yy-(y-oy)*xy)/det,v=((y-oy)*xx-(x-ox)*yx)/det;
+  if(u< -5||v< -5||u>105||v>105)continue;
+  const k=Math.round((v+6)*2)*D+Math.round((u+6)*2);
+  const grain=Math.sin((row+39*j)*12.99+col*78.23)*43758.54;
+  const noise=grain-Math.floor(grain)-.5;
+  const d=dist[k]+.45*noise+.12*Math.sin(row*.54+col*.28);
+  if(d>=2.8)continue;
+  const slope=.43*(dist[k+1]-dist[k-1])-.9*(dist[k+D]-dist[k-D]);
+  const core=cap(0,.5-d*.67,1);
+  const wall=Math.exp(-.67*d*d),lip=Math.exp(-1.6*(d-1.25)**2);
+  const gain=(-.275*core+.32*slope*wall+(.115-.10*slope)*lip)*(1+.57*noise);
+  const a=Math.round(Math.abs(gain)*255);
+  if(a<1)continue;
+  const idx=4*(row*w+col);
+  pixels[idx]=pixels[idx+1]=pixels[idx+2]=gain>0?255:0;
+  const p=(Math.round(y)-cy)*cw+Math.round(x)-cx,ts=[];
+  for(const offset of [0,-1,1,-cw,cw]){
+   const n=hits.getUint16(2*(p+offset),true);
+   if(n<(j?12:252)||n>(j?131:455))throw Error('该笔画超出实测浪区，请撤销。');
+   ts.push(n);first=Math.min(first,n);clean=Math.max(clean,n)
+  }
+  mass[ts[0]]+=core;
+  data.push([idx+3,a,...ts])
+ }
+ let half=0,rem=mass.reduce((a,b)=>a+b,0)/2;
+ while(half<sourceCount-1&&rem>mass[half])rem-=mass[half++];
+ return {plate,g,img,data,baseX,baseY,first,half,clean}
+}
+function draw(index,img){
+ const [src,n,zoom]=at(index);
+ ctx.save();
+ try{
+  if(zoom!==1)ctx.setTransform(zoom,0,0,zoom,(1-zoom)*123,(1-zoom)*871);
+  if(src!=='1931'){ctx.drawImage(img,0,0,W,H);return}
+  shore(n,img)
+ }finally{ctx.restore()}
+}
+function shore(n,img){
+ ctx.drawImage(img,0,0,W,H);
+ const [dx,dy]=DATA.moves[n],last=paths[1].length?1:0;
+ for(let j=0;j<2;j++){
+  let a=layers[j];if(!a||n>=a.clean)continue;
+  if($('intro').checked&&j===last&&n<15)a=engrave(j,(n+1)/16);
+  const p=a.img.data;
+  for(const [i,alpha,t,l,r,u,v] of a.data){
+   p[i]=n<a.first?alpha:alpha*(4*(n<t)+(n<l)+(n<r)+(n<u)+(n<v))/8
+  }
+  a.g.putImageData(a.img,0,0);
+  ctx.drawImage(a.plate,a.baseX+dx*Z,a.baseY+dy*Z)
+ }
+}
+const cache=new Map();
+function load(index){
+ const [id,f]=at(index),n=(tail&&index>=253?tail+'/':'')+id+'/'+f;
+ if(!cache.has(n)){
+  const group=tail&&index>=253?DATA.ends[tail]:DATA.extra?.[mode];
+  const src=id==='1931'||id==='1931-clean'?DATA.images[f]:group.images[f-group.first];
+  const img=new Image();img.src='data:image/jpeg;base64,'+src;
+  cache.set(n,img.decode().then(()=>img));if(cache.size>10)cache.delete(cache.keys().next().value)
+ }
+ return cache.get(n)
+}
+function stop(){playing=false;$('play').textContent='播放';ticket++}
+async function show(n){
+ const token=++ticket;cursor=cap(0,n,N-1);$('seek').value=cursor;
+ const img=await load(cursor);
+ if(token!==ticket||busy)return;
+ draw(cursor,img);$('time').textContent='N'+cursor+'　'+(cursor/rate).toFixed(2)+' 秒';
+ if(DATA.short){
+  const [src,f,z]=at(cursor);
+  $('position').textContent=(src==='1931'?'沙字':src==='1931-clean'?'无字底片':tail&&cursor>=253?ends[tail]:labels[mode])+'　·　素材 '+src+'　F'+f+'　·　'+Math.round(z*100)+'%'
+ }
+}
+function go(n){stop();return show(n)}
+$('play').onclick=async()=>{
+ if(playing){stop();return}
+ playing=true;$('play').textContent='暂停';
+ const t=performance.now(),n=cursor===N-1?0:cursor;
+ const tick=async()=>{
+  if(!playing)return;
+  await show(Math.min(N-1,n+Math.floor((performance.now()-t)*rate/1000)));
+  if(!playing)return;
+  if(cursor===N-1)stop();else requestAnimationFrame(tick)
+ };
+ tick()
+};
+$('seek').oninput=e=>go(+e.target.value);
+$('prev').onclick=()=>go(cursor-1);$('next').onclick=()=>go(cursor+1);
+$('first').onclick=()=>go(0);$('a').onclick=()=>go(layers[1]?.half??67);
+$('b').onclick=()=>go(layers[1]?.clean??88);$('c').onclick=()=>go(mapFrame(Math.max(...layers.map(a=>a?.clean||0),1)));
+function status(){
+ $('render').disabled=busy||!conf||!!drawing||!paths.some(x=>x.length);
+ $('undo').disabled=!historyList.length;$('map').disabled=!!drawing||!layers.some(Boolean);
+ $('a').disabled=!layers[1];$('b').disabled=!layers[0]||!layers[1];$('c').disabled=!layers.some(Boolean)
+}
+function updateInfo(){
+ $('info').textContent=[1,0].map(j=>layers[j]?sideName[j]+'字冲净 N'+mapFrame(layers[j].clean)+' · '+(mapFrame(layers[j].clean)/rate).toFixed(2)+' 秒':sideName[j]+'格空白').join('　')
+}
+function refresh(){
+ layers=paths.map((_,j)=>engrave(j));pad(0);pad(1);
+ updateInfo();status();go(24)
+}
+function resetFile(){
+ $('player').pause();$('player').removeAttribute('src');$('player').load();$('player').hidden=true;
+ if(downloadURL)URL.revokeObjectURL(downloadURL);downloadURL='';
+ $('download').hidden=true;$('back').hidden=true;frame.hidden=false;$('scrub').hidden=false;$('tools').inert=false
+}
+$('back').onclick=()=>{resetFile();$('msg').textContent='已返回画板。';go(cursor);status()};
+function snapshot(){return {type:'wait-1931-v1',paths:copy(paths),intro:$('intro').checked,...(DATA.short?{edition,mode}:{}),...(DATA.ends?{tail}:{})}}
+function push(s){historyList.push(s);if(historyList.length>30)historyList.shift()}
+function replace(s,remember=true){
+ if(drawing||busy)return;
+ if(remember)push(snapshot());
+ paths=copy(s.paths);$('intro').checked=s.intro;refresh();
+ if(DATA.short&&s.edition!==undefined&&(s.edition!==edition||s.mode!==mode||(s.tail||'')!==tail)){selectCut(s.edition,s.mode,DATA.ends?s.tail||'':'');go(24)}
+}
+$('undo').onclick=()=>{if(!drawing&&historyList.length)replace(historyList.pop(),false)};
+$('radius').oninput=e=>$('size').textContent=e.target.value;
+$('intro').onchange=()=>{if(!drawing)go(0)};
+$('wait').onclick=()=>replace({...snapshot(),paths:DATA.presets[0]});
+$('we').onclick=()=>replace({...snapshot(),paths:DATA.presets[1]});
+$('blank').onclick=()=>replace({...snapshot(),paths:[[],[]]});
+for(let j=0;j<2;j++){
+ $('clear'+j).onclick=()=>{const s=snapshot();s.paths[j]=[];replace(s)};
+ const p=$('p'+j);
+ function append(e){
+  const box=p.getBoundingClientRect(),s=paths[j].at(-1);
+  const x=cap(3,100*(e.clientX-box.left)/box.width,97),y=cap(3,100*(e.clientY-box.top)/box.height,97);
+  if(s.length&&Math.hypot(x-s.at(-1)[0],y-s.at(-1)[1])<.55)return;
+  if(s.length>=700||drawing.length>=6000){drawing.over=true;return}
+  const pressure=e.pointerType==='pen'&&e.pressure>0?cap(.72,.68+e.pressure*.57,1.1):1;
+  s.push([+x.toFixed(3),+y.toFixed(3),+cap(1.4,+$('radius').value*pressure,3.3).toFixed(3)]);drawing.length++
+ }
+ p.onpointerdown=e=>{
+  if(busy||drawing||e.button!==0)return;
+  if(paths[j].length>=48){$('msg').textContent='单格最多 48 笔。';return}
+  stop();p.setPointerCapture(e.pointerId);
+  drawing={j,id:e.pointerId,before:snapshot(),length:paths.flat().reduce((n,s)=>n+s.length,0)};
+  paths[j].push([]);append(e);pad(j);status()
+ };
+ const active=e=>drawing?.j===j&&drawing.id===e.pointerId;
+ p.onpointermove=e=>{if(active(e)){append(e);pad(j)}};
+ function finish(e,cancel){
+  if(!active(e))return;
+  if(!cancel)append(e);
+  if(cancel||drawing.over){paths=drawing.before.paths;if(drawing.over)$('msg').textContent='这笔太长或总点数超过 6000，已退回上一笔。'}
+  else push(drawing.before);
+  drawing=null;refresh()
+ }
+ p.onpointerup=e=>finish(e,false);
+ p.onpointercancel=p.onlostpointercapture=e=>finish(e,true)
+}
+function validate(d){
+ let count=0;
+ if(d?.type!=='wait-1931-v1'||typeof d.intro!=='boolean'||!Array.isArray(d.paths)||d.paths.length!==2)return false;
+ if(d.tail!==undefined&&d.tail!==''&&(!Object.keys(ends).includes(d.tail)||d.mode!=='sand'||d.edition!=='12'))return false;
+ if(d.edition!==undefined&&(!['10','12','15','20'].includes(d.edition)||!Object.keys(labels).includes(d.mode)))return false;
+ return d.paths.every(g=>Array.isArray(g)&&g.length<=48&&g.every(s=>Array.isArray(s)&&s.length&&s.length<=700&&
+  s.every(p=>++count<=6000&&Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)&&p[0]>=3&&p[0]<=97&&p[1]>=3&&p[1]<=97&&p[2]>=1.4&&p[2]<=3.3)))
+}
+$('map').onclick=()=>{
+ const cues=[[0,'开始']];
+ if($('intro').checked)cues.push([15,'最后一笔完整']);
+ for(const j of [1,0]){
+  const a=layers[j];if(!a)continue;
+  for(const [label,n] of [['沟沿开始进水',a.first],['笔画约剩一半',a.half],['冲净',a.clean]])
+   cues.push([mapFrame(n),(j?'右字':'左字')+label])
+ }
+ if(plan)cues.push([plan.leave,labels[mode]]);
+ if(insertMode())cues.push([plan.leave+plan.span,'切回沙字']);
+ if(tail)cues.push([24,'有字对照'],[253,ends[tail]],[323,'回到空沙'],[347,'无字对照']);
+ cues.push([N-1,'末帧']);cues.sort((a,b)=>a[0]-b[0]);
+ const csv=[plan?'N,秒,动作,素材,F,倍率':'N,秒,动作',...cues.map(([n,s])=>[n,(n/rate).toFixed(6),s,...(plan?at(n):[])].join(','))].join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+ a.download=tail?'return-'+tail+'.csv':plan?'short-'+edition+'-'+mode+'.csv':'wait-edit.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+};
+$('save').onclick=()=>{
+ if(drawing)return;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot())],{type:'application/json'}));
+ a.download='wait-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+};
+$('open').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;e.target.value='';
+ try{
+  if(f.size>500000)throw Error();
+  const d=JSON.parse(await f.text());if(!validate(d)||busy||drawing)throw Error();
+  replace(d);$('msg').textContent='已载入笔迹，可撤销。'
+ }catch{$('msg').textContent='请使用本页保存的双格笔迹 JSON。'}
+};
+__MUX__
+$('cancel').onclick=()=>canceled=true;
+$('render').onclick=async()=>{
+ if(busy||!conf||drawing||!paths.some(s=>s.length))return;
+ stop();resetFile();busy=true;canceled=false;status();
+ $('tools').inert=true;$('scrub').inert=true;$('cancel').hidden=false;
+ $('progress').value=0;$('progress').hidden=false;
+ try{
+  const blob=await encode();downloadURL=URL.createObjectURL(blob);
+  $('download').href=downloadURL;$('download').download=tail?'return-'+tail+'.mp4':plan?'short-'+edition+'-'+mode+'.mp4':'sand-letter.mp4';$('download').hidden=false;
+  $('player').src=downloadURL;$('player').hidden=false;frame.hidden=true;$('scrub').hidden=true;$('back').hidden=false;
+  $('msg').textContent='已合成 '+(blob.size/1048576).toFixed(1)+' MB。返回书写或关闭前请先保存 MP4。'
+ }catch(e){$('msg').textContent=e.message||'编码失败，请保存笔迹后换桌面 Chrome。'}
+ finally{
+  busy=false;$('tools').inert=!!downloadURL;$('scrub').inert=false;$('cancel').hidden=true;$('progress').hidden=true;
+  status();if(downloadURL)$('render').disabled=true;else go(cursor)
+ }
+};
+async function start(){
+ refresh();setupCuts();
+ if('VideoEncoder' in window&&'VideoFrame' in window)for(const hw of ['prefer-software','no-preference']){
+  const c={codec:'avc1.42001f',width:W,height:H,framerate:rate,bitrate:10600000,avc:{format:'avc'},hardwareAcceleration:hw,latencyMode:'realtime'};
+  try{if((await VideoEncoder.isConfigSupported(c)).supported){conf=c;break}}catch{}
+ }
+ $('msg').textContent=conf?'合成后可以播放和保存视频。':'未检测到 H.264 编码器。可保存笔迹，在新版桌面 Chrome 中载入。';status();ready=true
+}
+start();
+</script></body></html>

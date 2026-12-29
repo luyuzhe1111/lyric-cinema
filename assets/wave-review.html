@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>两道浪 · 退水留痕检查</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102326;color:#f9f0df;font:16px/1.6 system-ui,'Microsoft YaHei',sans-serif}
+main{max-width:1190px;margin:auto;padding:44px 4vw}h1{font-size:clamp(26px,4vw,42px);letter-spacing:.02em;margin:9px 0}p{color:#bcd0cd;margin:0 0 18px}
+header,nav,.line,figcaption{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:28px 0 20px}
+figure{margin:0}figcaption{padding:0 0 10px;font-weight:bold}img{width:100%;display:block;border-radius:8px;background:#273937}
+aside{border-top:1px solid #375254;padding-top:20px}output,small{font-variant-numeric:tabular-nums;color:#a3decc}small{font-size:14px;letter-spacing:.04em}
+#wrong{color:#ffc588}canvas{display:block;width:100%;height:102px;background:#142d30;border-radius:8px;margin:18px 0 4px;cursor:pointer}
+input{width:100%;margin:5px 0 18px;accent-color:#99e3d0}nav{justify-content:start}button{background:#1c3639;color:inherit;font:inherit;border:1px solid #426362;padding:7px 13px;border-radius:7px;cursor:pointer}
+button:hover,button.active,#play{background:#a4e2cf;color:#0c302e}#note{min-height:54px;margin:18px 0 8px;color:#f6e1bf}
+@media(max-width:680px){main{padding:20px 15px}section{grid-template-columns:1fr;gap:12px;margin:15px 0}button{padding:6px 9px;font-size:14px}canvas{height:76px}figcaption{font-size:14px;padding:0 0 5px}}
+</style></head><body><main><header><small>LYRIC CINEMA　 /　 两道浪</small><small>480 帧　·　局部定点回看　·　无声</small></header>
+<h1>水退了，右点还会回来吗？</h1>
+<p>先看卧钩右边。两边用同一块沙，只有右边记住了上一道浪来过哪里。</p>
+<section><figure><figcaption>A　只遮住眼前的水 <output id="wrong"></output></figcaption><img id="a" width="444" height="184" style="height:auto" alt="只按本帧遮挡的错误示范"></figure>
+<figure><figcaption>B　冲过就清除 <output id="correct"></output></figcaption><img id="b" width="444" height="184" style="height:auto" alt="按历史清除的合成"></figure></section>
+<aside><div class="line"><button id="play">播放这一段</button><output id="counter"></output><small id="drift"></small></div>
+<canvas width="1920" height="204" id="chart" aria-label="橙色为当前水面下未遮住的笔迹比例，绿色为累计冲刷后的剩余比例"></canvas>
+<input id="pos" type="range" min="0" max="479" value="300" aria-label="原片帧号">
+<nav id="jump"><button data-n="0">完整</button><button data-n="64">右点受冲</button><button data-n="95">只剩三笔</button><button data-n="300">退水检查</button><button data-n="337">第二道浪</button><button data-n="364">清空</button><button data-n="479">片尾</button></nav>
+<div id="note" role="status"></div>
+<p>曲线纵轴是原笔画还可见的比例。橙线只看当前帧，绿线记录整段冲刷。拖滑块、点曲线或按左右键逐帧看。这里固定在沙面坐标上，未加成片的拉远。播放按钮从当前帧前约一秒开始，回看至当前帧后约一秒。</p></aside>
+</main><script>
+'use strict';
+const data=__STUDIO_DATA__;
+const $=id=>document.getElementById(id),range=$('pos'),chart=$('chart'),ctx=chart.getContext('2d');
+let n=300,timer=0;
+function show(i){
+ n=Math.max(0,Math.min(479,Math.round(i)));range.value=n;
+ const [a,b]=data.pics[n],row=data.rows[n],fmt=v=>(100*v).toFixed(1)+'%';
+ $('a').src='data:image/jpeg;base64,'+a;$('b').src='data:image/jpeg;base64,'+(b||a);
+ $('wrong').textContent=fmt(row[7]);$('correct').textContent=fmt(row[1]);
+ $('counter').textContent='F'+String(n).padStart(3,'0')+'　'+(n*1001/24000).toFixed(3)+' 秒';
+ $('drift').textContent='沙面位移　'+data.shift[n].map(x=>x.toFixed(2)).join(' , ')+' px';
+ $('note').textContent=n<58?'开场左下方已有完整的字，海水从右边进入。':n<93?'第一道浪擦过右点。其余三笔还在。':n<304?'留意右点原来的位置。退水时，A 会把已经冲走的笔画重新画出来。':n<364?'第二道浪从上方和右边包过来。看它怎样碰到中点，再淹没下面的卧钩。':'现在 B 已经清空。拖到片尾，再查一次浅色沙脊会不会出现。';
+ document.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('active',+b.dataset.n===n));
+ ctx.clearRect(0,0,1920,204);
+ for(const [key,color] of [[7,'#ffc588'],[1,'#a4e2cf']]){
+  ctx.beginPath();data.rows.forEach((r,j)=>ctx.lineTo(j*1918/479+1,187-168*r[key]));
+  ctx.strokeStyle=color;ctx.lineWidth=key===7?8:4;ctx.stroke()
+ }
+ ctx.fillStyle='#fdf7e5';ctx.fillRect(n*1918/479,0,3,204)
+}
+function stop(){clearInterval(timer);timer=0;$('play').textContent='播放这一段'}
+function jump(i){stop();show(i)}
+range.oninput=()=>jump(+range.value);
+$('jump').onclick=e=>{if(e.target.dataset.n)jump(+e.target.dataset.n)};
+chart.onclick=e=>jump(e.offsetX*479/chart.clientWidth);
+document.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();jump(n+(e.key==='ArrowLeft'?-1:1))}};
+$('play').onclick=()=>{
+ if(timer){stop();return}
+ const end=Math.min(479,n+24);show(n-24);$('play').textContent='暂停';
+ timer=setInterval(()=>{show(n+1);if(n>=end)stop()},1001/24)
+};
+show(n);
+</script></body></html>

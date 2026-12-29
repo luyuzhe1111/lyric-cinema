@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'none'">
+<title>潮汐手记 · 写一个字给海</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6efdc;background:#0b2025;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1160px;margin:auto;padding:26px 5vw 40px}small{font-size:12px;letter-spacing:.18em;color:#96d5c5}h1{font-size:clamp(28px,3.4vw,42px);line-height:1.15;margin:9px 0 14px;letter-spacing:.035em}p{color:#bad0ce;margin:4px 0;font-size:14px}section{display:grid;grid-template-columns:1.55fr 1fr;gap:4vw;margin-top:23px}
+.row,header,nav{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}nav{justify-content:start}
+button,a,select{display:inline-block;font:inherit;border-radius:8px;border:1px solid #3d6066;padding:7px 13px;color:inherit;background:#17333a;cursor:pointer;text-decoration:none}
+button:hover,a:hover{border-color:#86ddcd}button:disabled{opacity:.42;cursor:default}
+.primary{background:#9ae3ca;border-color:#9ae3ca;color:#0a272d;font-weight:650;padding:11px 18px}
+#pad{display:block;width:100%;background:#e5cda9;border-radius:12px;touch-action:none;cursor:crosshair;margin:13px 0}
+#frame,video{width:100%;max-width:377px;border-radius:12px;display:block;margin:0 auto;background:#0b2025}
+b,output{font-weight:500;color:#97ddcb;font-variant-numeric:tabular-nums}label{display:flex;align-items:center;gap:8px}
+aside{border-top:1px solid #345159;padding:16px 0 12px;margin:15px 0 0}
+input,progress{accent-color:#8bdec7;cursor:pointer}#pos,progress{width:100%;margin:13px 0}#penwidth{width:109px}
+#msg{color:#ffcd91;margin-top:10px;font-size:14px}#scrub{margin:12px auto;max-width:377px}
+[hidden]{display:none!important}
+@media(max-width:780px){main{padding:18px 16px}section{display:flex;flex-direction:column;gap:18px}button,a,select{padding:6px 9px;font-size:14px}#frame,video{max-width:285px}#scrub{max-width:345px}.primary{padding:10px}header p{font-size:13px}}
+</style></head><body>
+<main>
+<header><div><small>潮汐手记　 /　 LYRIC CINEMA</small><h1>写一个字给海</h1><p>试着在最后一笔前等一下。水照常来，退后只剩原来那片沙。</p></div>
+<small>9 ∶ 16　 /　 13.013 秒</small></header>
+<section>
+<div>
+<div id="tools"><div class="row"><strong>01　写在沙上</strong><button id="restore">恢复示例</button></div>
+<canvas id="pad" width="520" height="400" aria-label="用手指或鼠标写一个字"></canvas>
+<div class="row"><label>笔宽 <input type="range" id="penwidth" min="9" max="31" value="19"><output id="size">19</output></label>
+<nav><button id="undo">撤销</button><button id="clear">清空</button><button id="png">存笔迹图</button></nav></div>
+<p>第一笔替换示例。存草稿可保留笔顺与节奏，笔迹图仅存字形。</p>
+<nav><button id="saveDraft">存草稿</button><button id="loadDraft">打开草稿</button><input hidden type="file" accept=".json,application/json" id="file"><span id="notice" role="status"></span></nav>
+<aside><div class="row"><strong>02　落笔与镜头</strong>
+<nav><select id="intro" aria-label="书写方式"><option value="draw">按笔画长度</option><option value="clock" id="clock">按手写节奏</option><option value="still">开场已写好</option></select>
+<select id="outro" aria-label="退潮镜头"><option value="hold">留在原处</option><option value="wide">慢慢拉远</option></select></nav>
+</div></aside>
+<div class="row" style="margin-top:14px"><label>末笔前多停 <input type="range" min="0" max="10" id="gap" value="0"><output id="gapText"></output></label><button id="testGap">看末笔</button></div>
+<p id="hint" style="color:#a4e3d3"></p><p>预览无声，成片附海浪声。存好视频再改节奏。</p></div>
+<aside><div class="row"><button id="render" class="primary" disabled>合成有声 MP4</button><button id="cancel" hidden>停止合成</button><a id="download" class="primary" hidden>保存 MP4</a></div>
+<progress id="progress" max="312" value="0" hidden></progress>
+<div role="status" aria-live="polite" id="msg">正在检查本机 H.264 编码支持…</div>
+<p>全程在当前浏览器完成。建议使用桌面版 Chrome 或 Edge，合成时请保留页面。</p></aside>
+</div>
+<div>
+<canvas id="frame" width="720" height="1280" aria-label="沙字镜头预览"></canvas>
+<video id="player" hidden controls playsinline></video>
+<div id="scrub">
+<div class="row"><button id="play">播放预览</button><b id="label"></b></div>
+<input id="pos" type="range" min="0" max="311" value="40" aria-label="预览帧">
+<div class="row"><button data-jump="0">开头</button><button data-jump="40">写完</button><button data-jump="65">冲刷</button><button data-jump="288">退潮</button></div></div>
+<button id="back" hidden>返回画板预览</button>
+</div></section>
+<p>画面采用 Mixkit 51505 实拍，经取景、调色和插帧处理。沙字和海浪声为合成效果。</p>
+</main><script>
+'use strict';
+const DATA=__STUDIO_DATA__;
+const $=id=>document.getElementById(id), N=312, W=720,H=1280,rate=24000/1001;
+const make=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+const mask=make(520,700),pen=mask.getContext('2d',{willReadFrequently:true});
+const shadow=make(520,700),shade=shadow.getContext('2d',{willReadFrequently:true});
+const grit=make(520,700),grain=grit.getContext('2d'),pad=$('pad').getContext('2d');
+const frame=$('frame'),view=frame.getContext('2d',{alpha:false,willReadFrequently:true});
+let paths=DATA.heart,example=true,drawing=null,undoStack=[],version=0,marker='',busy=false,canceled=false,conf=null,downloadURL='',timer=0,requestId=0;
+const clamp=(x,l=0,h=1)=>Math.max(l,Math.min(h,x));
+function brush(path,t,ctx){
+ const [x,y,w]=path[0];ctx.beginPath();ctx.arc(x,y,w/2,0,2*Math.PI);ctx.fill();
+ for(let j=1;j<path.length&&t>0;j++){
+  const [a,b,r]=path[j-1],[c,d,q]=path[j],len=Math.hypot(c-a,d-b),m=Math.min(1,t/(len||1));
+  ctx.lineWidth=(r+q)/2;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(a+(c-a)*m,b+(d-b)*m);ctx.stroke();t-=len
+ }
+}
+// Input paths use [x,y,width,relativeMs]. The supplied example has no recorded timing.
+function recorded(){return paths.length>0&&paths[0][0].length===4}
+function length(p){return p.slice(1).reduce((n,v,j)=>n+Math.hypot(v[0]-p[j][0],v[1]-p[j][1]),0)}
+function schedule(){
+ const mode=$('intro').value, clock=mode==='clock'&&recorded();
+ const gap=mode==='still'||paths.length<2?0:+$('gap').value;
+ const last=paths.at(-1),duration=clock?last.at(-1)[3]:0;
+ const sizes=paths.map(length),total=sizes.reduce((a,b)=>a+b,0)+Math.max(0,paths.length-1)*24;
+ let at=4;
+ if(paths.length>1){
+  at=clock&&duration>0?4+Math.ceil(36*last[0][3]/duration):3+Math.ceil(37*(total-sizes.at(-1))/total);
+ }
+ return {gap,at,clock:clock&&duration>0,duration,end:mode==='still'?0:40+gap}
+}
+function updateTiming(){
+ if($('intro').value==='clock'&&!recorded())$('intro').value='draw';
+ $('clock').disabled=!recorded();
+ const a=schedule(),hasGap=paths.length>1&&$('intro').value!=='still';
+ $('gap').disabled=!hasGap;$('testGap').disabled=!hasGap;
+ $('saveDraft').disabled=!paths.length||drawing!==null;
+ $('gapText').textContent=a.gap+' 帧 · '+Math.round(1000*a.gap/rate)+' ms';
+ $('hint').textContent=!paths.length?'在虚线框内写一个字。':$('intro').value==='still'?'开场就是完整字形。':(a.clock?'按原节奏缩放到片内。':!recorded()?'示例按笔长回放，手写后可选原节奏。':'按笔长回放。')+'写完定位 N'+a.end+'，海浪照常前进。';
+ document.querySelector('[data-jump="40"]').dataset.target=a.end;
+}
+function phase(n){
+ const a=schedule();
+ if(!a.end||n>=a.end)return 1;
+ const k=n<a.at?n:Math.max(a.at-1,n-a.gap);
+ return a.clock?(k<4?0:2+(k-4)/36):clamp((k-3)/37)
+}
+function paint(progress){
+ pen.fillStyle='#000';pen.fillRect(0,0,520,700);pen.fillStyle=pen.strokeStyle='#fff';pen.lineCap='round';
+ if(progress>1){
+  const time=(progress-2)*paths.at(-1).at(-1)[3];
+  for(const stroke of paths){
+   if(stroke[0][3]>time+1e-6)break;
+   let j=1;
+   while(j<stroke.length&&stroke[j][3]<=time+1e-6)j++;
+   const part=stroke.slice(0,j);
+   if(j<stroke.length){
+    const a=stroke[j-1],b=stroke[j],f=clamp((time-a[3])/(b[3]-a[3]));
+    part.push(a.map((v,i)=>v+(b[i]-v)*f))
+   }
+   brush(part,Infinity,pen)
+  }
+  return
+ }
+ const sizes=paths.map(length);
+ let t=(sizes.reduce((a,b)=>a+b,0)+Math.max(0,paths.length-1)*24)*progress;
+ if(progress>0)paths.forEach((p,i)=>{if(t>=-1e-7)brush(p,t,pen);t-=sizes[i]+24});
+}
+function box(){
+ updateTiming();
+ paint(1);pad.fillStyle='#e4cda9';pad.fillRect(0,0,520,400);pad.setLineDash([6,6]);pad.strokeStyle='#826c51';pad.strokeRect(60,40,420,310);pad.setLineDash([]);
+ pad.fillStyle='#897259';pad.font='14px sans-serif';pad.fillText('湿沙  /  单字',18,380);
+ pad.globalCompositeOperation='multiply';pad.filter='invert(1) opacity(78%)';pad.drawImage(mask,0,-200);pad.filter='none';pad.globalCompositeOperation='source-over';
+ $('undo').disabled=!undoStack.length;$('png').disabled=!paths.length;
+ $('render').disabled=busy||!conf||!paths.length||drawing!==null
+}
+// Reuse the same small and medium scale grain in sand coordinates on every seek.
+const field=new Float32Array(520*700);
+let state=51505;
+for(let i=0;i<field.length;i++){state=(Math.imul(1664525,state)+1013904223)>>>0;field[i]=state/4294967296-.5}
+function jitter(i){
+ const a=field[i]+field[i+1]+field[i+520]+field[i+521];
+ return Math.round(1.12*a+field[i-520]+field[i+2]+.75*field[i-1])
+}
+function texture(p){
+ const k=version+':'+p;
+ if(marker===k)return;
+ marker=k;paint(p);
+ shade.filter='blur(2.25px)';shade.drawImage(mask,0,0);shade.filter='none';
+ const soft=shade.getImageData(0,0,520,700).data,hard=pen.getImageData(0,0,520,700).data;
+ const dst=grain.createImageData(520,700),v=dst.data;
+ for(let y=226;y<566;y++)for(let x=48;x<494;x++){
+  const idx=y*520+x,z=field[idx],i=4*idx;
+  const j=i+4*(jitter(idx+24)+520*jitter(idx+7480));
+  const m=soft[j]/255,core=hard[j]/255,dx=4*(520*3+3);
+  const slope=(soft[j-dx]-soft[j+dx])/255;
+  const ridge=4*m*(1-m)*(1-core);
+  const a=.29*m+.045*core-.42*slope-.18*ridge+z*(.23*m+.52*ridge+.39*Math.abs(slope));
+  v[i]=a>0?49:255;v[i+1]=a>0?36:239;v[i+2]=a>0?28:206;v[i+3]=Math.min(195,Math.abs(a)*255)
+ }
+ grain.putImageData(dst,0,0)
+}
+const cache=new Map();
+async function load(n){
+ if(!cache.has(n)){
+  const a=new Image();a.src='data:image/jpeg;base64,'+DATA.pics[n];cache.set(n,a.decode().then(()=>a));
+  if(cache.size>12)cache.delete(cache.keys().next().value)
+ }
+ return cache.get(n)
+}
+function draw(n,img){
+ const wide=$('outro').value==='wide';
+ const u=clamp((n-93)/168),z=(720/324)**(1-u**3*(10-15*u+6*u*u));
+ const scale=wide?1:2.222222222222222/z;
+ view.imageSmoothingQuality='high';
+ view.drawImage(img,0,(1-scale)*.91*H,W*scale,H*scale);
+ if(n>=94)return;
+ const p=phase(n);
+ texture(p);
+ const line=DATA.lines[n];
+ view.save();view.scale(W/324,W/324);
+ view.beginPath();view.moveTo(0,line[0]-640.64);
+ for(let i=0;i<260;i++)view.lineTo(i+.5,line[i]-640.64);
+ view.lineTo(260,576);view.lineTo(0,576);view.closePath();view.clip();
+ view.drawImage(grit,0,159.36,260,350);view.restore()
+}
+async function preview(n){
+ if(busy)return;
+ const id=++requestId,img=await load(n);
+ if(id!==requestId||busy)return;
+ draw(n,img);$('pos').value=n;$('label').textContent='N'+n+'　'+(n/rate).toFixed(3)+' s'
+}
+function stop(){cancelAnimationFrame(timer);timer=0;$('play').textContent='播放预览'}
+function jump(n){stop();preview(n)}
+function back(){ $('player').pause();$('player').hidden=true;$('back').hidden=true;frame.hidden=false;$('scrub').hidden=false }
+function resetFile(){
+ back();$('download').hidden=true;
+ if(downloadURL){$('player').removeAttribute('src');$('player').load();URL.revokeObjectURL(downloadURL);downloadURL=''}
+ if(conf)$('msg').textContent='合成后可播放和保存视频。'
+}
+function change(){stop();version++;resetFile();box();preview(schedule().end)}
+let origin=0;
+const stamp=e=>Number.isFinite(e.timeStamp)?e.timeStamp:performance.now();
+function recordPoint(e){
+ const p=paths.at(-1),o=p.at(-1),v=xy(e),t=Math.max(o[3],Math.round((stamp(e)-origin)*10)/10);
+ if(Math.hypot(o[0]-v[0],o[1]-v[1])<1.1)return;
+ if(t-o[3]>90)p.push([...o.slice(0,3),t-16]);
+ p.push([...v,t])
+}
+function draft(){
+ return {kind:'lyric-cinema.sand.1',example,paths:example?null:paths,
+         intro:$('intro').value,outro:$('outro').value,gap:+$('gap').value}
+}
+function validateDraft(d){
+ const error=()=>{throw Error('草稿格式或坐标有误，请选择本页保存的 JSON。')};
+ if(!d||d.kind!=='lyric-cinema.sand.1'||typeof d.example!=='boolean'||
+    !['clock','draw','still'].includes(d.intro)||!['wide','hold'].includes(d.outro)||
+    !Number.isInteger(d.gap)||d.gap<0||d.gap>10)error();
+ if(d.example){if(d.paths!==null||d.intro==='clock')error()}
+ else{
+  if(!Array.isArray(d.paths)||!d.paths.length||d.paths.length>256)error();
+  let prev=-1,num=0;
+  for(const stroke of d.paths){
+   if(!Array.isArray(stroke)||!stroke.length)error();
+   for(const p of stroke){
+    if(!Array.isArray(p)||p.length!==4||!p.every(Number.isFinite))error();
+    const [x,y,w,t]=p;
+    if(++num>25000||w<9||w>31||x<60+w/2||x>480-w/2||y<240+w/2||y>550-w/2||
+       (num===1&&t!==0)||t<prev||t>86400000)error();
+    prev=t
+   }
+  }
+ }
+}
+function restore(d){
+ validateDraft(d);
+ push();paths=d.example?DATA.heart:d.paths;example=d.example;
+ $('intro').value=d.intro;$('outro').value=d.outro;$('gap').value=d.gap;
+ origin=performance.now()-(example?0:paths.at(-1).at(-1)[3]);change()
+}
+$('saveDraft').onclick=()=>{
+ try{validateDraft(draft())}catch{$('notice').textContent='草稿超出限制，请先保存笔迹图。';return}
+ const b=new Blob([JSON.stringify(draft())],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sand-draft.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ $('notice').textContent='草稿只含笔迹和选项。'
+};
+$('loadDraft').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file||busy)return;
+ const before=version;
+ try{
+  if(file.size>4000000)throw Error('草稿不能超过 4 MB。');
+  const d=JSON.parse(await file.text());
+  if(busy||before!==version||drawing!==null)throw Error('画板已改变，请重选草稿。');
+  restore(d);$('notice').textContent='已载入草稿。'
+ }catch(err){$('notice').textContent=err instanceof SyntaxError?'文件不是有效 JSON。':err.message}
+};
+function push(){undoStack.push([paths,example,$('intro').value,$('outro').value,$('gap').value]);if(undoStack.length>32)undoStack.shift()}
+function xy(e){
+ const r=$('pad').getBoundingClientRect(),w=+$('penwidth').value,h=w/2+1;
+ return [clamp((e.clientX-r.left)*520/r.width,60+h,480-h),clamp((e.clientY-r.top)*400/r.height+200,240+h,550-h),w]
+}
+$('pad').onpointerdown=e=>{
+ if(busy||drawing!==null||e.button!==0)return;
+ stop();push();drawing=e.pointerId;$('pad').setPointerCapture(drawing);
+ paths=example?[]:paths.slice();example=false;
+ if(!paths.length)origin=stamp(e);
+ const t=Math.max(paths.at(-1)?.at(-1)[3]||0,Math.round((stamp(e)-origin)*10)/10);
+ paths.push([[...xy(e),t]]);box()
+};
+$('pad').onpointermove=e=>{
+ if(e.pointerId!==drawing)return;
+ const batch=e.getCoalescedEvents?.()||[];
+ for(const point of batch)recordPoint(point);
+ recordPoint(e);box()
+};
+$('pad').onlostpointercapture=$('pad').onpointerup=$('pad').onpointercancel=e=>{
+ if(e.pointerId===drawing){if(e.type==='pointerup')recordPoint(e);drawing=null;change()}
+};
+$('undo').onclick=()=>{if(undoStack.length){[paths,example,$('intro').value,$('outro').value,$('gap').value]=undoStack.pop();origin=performance.now()-(recorded()?paths.at(-1).at(-1)[3]:0);change()}};
+$('restore').onclick=()=>{push();paths=DATA.heart;example=true;change()};
+$('clear').onclick=()=>{push();paths=[];example=false;change()};
+$('penwidth').oninput=()=>$('size').textContent=$('penwidth').value;
+$('intro').onchange=$('outro').onchange=$('gap').oninput=change;
+$('testGap').onclick=()=>{const a=schedule();jump(a.at+Math.floor(a.gap/2))};
+$('png').onclick=()=>{paint(1);const a=document.createElement('a');a.download='my-mark.png';a.href=mask.toDataURL('image/png');a.click()};
+$('back').onclick=()=>{back();jump(schedule().end)};
+$('pos').oninput=()=>jump(+$('pos').value);
+document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>jump(+(b.dataset.target??b.dataset.jump)));
+$('play').onclick=()=>{
+ if(timer){stop();return}
+ const start=performance.now();$('play').textContent='暂停';
+ let last=-1;
+ function tick(t){
+  const n=clamp(Math.floor((t-start)*rate/1000),0,N-1);
+  if(last!==n){last=n;preview(n)}
+  if(n===N-1)stop();else timer=requestAnimationFrame(tick)
+ }
+ timer=requestAnimationFrame(tick)
+};
+// A single video chunk in display order, plus the AAC track and its edit list from FFmpeg.
+const cat=(...parts)=>{const b=new Uint8Array(parts.reduce((a,p)=>a+p.length,0));let j=0;for(const p of parts){b.set(p,j);j+=p.length}return b};
+const u8=(...xs)=>new Uint8Array(xs),u16=v=>u8(v>>8,v),u32=v=>u8(v>>>24,v>>>16,v>>>8,v),zero=n=>new Uint8Array(n);
+const text=t=>new TextEncoder().encode(t),box4=(id,...d)=>cat(u32(8+d.reduce((n,a)=>n+a.length,0)),text(id),...d);
+const full=(name,flags,...parts)=>box4(name,u32(flags),...parts);
+const read32=(a,i)=>new DataView(a.buffer,a.byteOffset+i,4).getUint32(0);
+function findBox(a,id,start,end){
+ for(let i=start;i+8<=end;){
+  const n=read32(a,i);if(n<8||i+n>end)break;
+  if(String.fromCharCode(...a.slice(i+4,i+8))===id)return [i,i+n];
+  i+=n
+ }
+ throw Error('找不到 '+id)
+}
+function movie(samples,keys,desc){
+ if(samples.length!==N||keys[0]!==1||!desc||desc[0]!==1)throw Error('编码器未返回完整的 AVC 数据。');
+ const a=Uint8Array.from(atob(DATA.audio),c=>c.charCodeAt(0));
+ const [mo,end]=findBox(a,'moov',0,a.length),[mv,mvEnd]=findBox(a,'mvhd',mo+8,end);
+ const [ta,te]=findBox(a,'trak',mo+8,end),[md,me]=findBox(a,'mdat',0,mo);
+ if(me>mo||end!==a.length||a[mv+8]||read32(a,mv+20)!==48000||read32(a,mv+24)!==N*2002)throw Error('海声时基不匹配。');
+ const mvhd=a.slice(mv,mvEnd);mvhd.set(u32(3),mvhd.length-4);
+ const matrix=cat(...[65536,0,0,0,65536,0,0,0,1073741824].map(u32));
+ const tkhd=full('tkhd',3,zero(8),u32(2),zero(4),u32(N*2002),zero(16),matrix,u32(W*65536),u32(H*65536));
+ const mdhd=full('mdhd',0,zero(8),u32(24000),u32(N*1001),u16(0x55c4),zero(2));
+ const hdlr=full('hdlr',0,zero(4),text('vide'),zero(12),text('Sand Studio'),zero(1));
+ const vmhd=full('vmhd',1,zero(8)),dinf=box4('dinf',full('dref',0,u32(1),full('url ',1)));
+ const avc=box4('avc1',zero(6),u16(1),zero(16),u16(W),u16(H),u32(0x480000),u32(0x480000),zero(4),u16(1),zero(32),u16(24),u16(65535),box4('avcC',desc));
+ const size=samples.reduce((s,v)=>s+v.length,0);
+ const stbl=box4('stbl',full('stsd',0,u32(1),avc),full('stts',0,u32(1),u32(N),u32(1001)),
+  full('stss',0,u32(keys.length),...keys.map(u32)),full('stsc',0,u32(1),u32(1),u32(N),u32(1)),
+  full('stsz',0,zero(4),u32(N),...samples.map(x=>u32(x.length))),full('stco',0,u32(1),u32(mo+8)));
+ const trak=box4('trak',tkhd,box4('mdia',mdhd,hdlr,box4('minf',vmhd,dinf,stbl)));
+ return new Blob([a.slice(0,mo),u32(size+8),text('mdat'),...samples,box4('moov',mvhd,trak,a.slice(ta,te))],{type:'video/mp4'})
+}
+const pts=i=>Math.round(i*1001e6/24000);
+async function encode(){
+ const chunks=[],keys=[];let desc,error;
+ const encoder=new VideoEncoder({output:(chunk,meta)=>{
+  if(chunk.timestamp!==pts(chunks.length))error=Error('编码器改变了帧顺序。请改用桌面版 Chrome。');
+  const config=meta?.decoderConfig?.description;
+  if(config){
+   const b=new Uint8Array(config).slice();
+   if(desc&&(desc.length!==b.length||desc.some((v,i)=>v!==b[i])))error=Error('编码参数发生改变，请重试。');
+   desc=b
+  }
+  if(chunk.type==='key')keys.push(chunks.length+1);
+  const buf=zero(chunk.byteLength);chunk.copyTo(buf);chunks.push(buf)
+ },error:e=>error=e});
+ try{
+  encoder.configure(conf);
+  for(let n=0;n<N;n++){
+   if(error)throw error;
+   if(canceled)throw Error('已停止合成。画板内容仍在。');
+   draw(n,await load(n));
+   const f=new VideoFrame(frame,{timestamp:pts(n),duration:pts(n+1)-pts(n)});
+   try{encoder.encode(f,{keyFrame:n%48===0})}finally{f.close()}
+   if(n%3===0||n===N-1){$('progress').value=n+1;$('msg').textContent='正在渲染第 '+(n+1)+' / '+N+' 帧'}
+   while(encoder.encodeQueueSize>5&&!error&&!canceled)await new Promise(r=>setTimeout(r,6))
+  }
+  await encoder.flush();if(error)throw error;
+  if(canceled)throw Error('已停止合成。');
+  return movie(chunks,keys,desc)
+ }finally{if(encoder.state!=='closed')encoder.close()}
+}
+$('cancel').onclick=()=>canceled=true;
+$('render').onclick=async()=>{
+ if(busy||!conf||!paths.length||drawing!==null)return;
+ stop();resetFile();busy=true;requestId++;canceled=false;
+ $('render').disabled=true;$('tools').inert=true;$('scrub').inert=true;$('cancel').hidden=false;
+ $('progress').value=0;$('progress').hidden=false;
+ try{
+  const blob=await encode();downloadURL=URL.createObjectURL(blob);
+  $('download').href=downloadURL;$('download').download='tide-'+$('intro').value+'-'+$('outro').value+'-wait'+schedule().gap+'.mp4';$('download').hidden=false;
+  $('player').src=downloadURL;$('player').hidden=false;frame.hidden=true;$('scrub').hidden=true;$('back').hidden=false;
+  $('msg').textContent='已合成 '+(blob.size/1048576).toFixed(1)+' MB。请在修改画板或关闭页面前保存视频。'
+ }catch(e){$('msg').textContent=e.message||'无法编码，请保存笔迹图并改用桌面版 Chrome。'}
+ finally{busy=false;$('tools').inert=false;$('scrub').inert=false;$('cancel').hidden=true;$('progress').hidden=true;box()}
+};
+async function start(){
+ box();preview(schedule().end);
+ try{
+  if('VideoEncoder' in window&&'VideoFrame' in window){
+   for(const hw of ['prefer-software','no-preference']){
+    const c={codec:'avc1.42001f',width:W,height:H,framerate:rate,bitrate:10600000,avc:{format:'avc'},hardwareAcceleration:hw,latencyMode:'realtime'};
+    if((await VideoEncoder.isConfigSupported(c)).supported){conf=c;break}
+   }
+  }
+ }catch{}
+ $('msg').textContent=conf?'合成后可播放和保存视频。':'此浏览器没有可用的 H.264 编码器。可先保存笔迹图，或改用新版桌面 Chrome。';box()
+}
+start();
+</script></body></html>

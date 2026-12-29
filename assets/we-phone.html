@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从我们到我 · 手机取景检查</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1200px;background:#0b1820;color:#f7efe2;padding:30px 4vw;font:15px/1.6 "Microsoft YaHei",sans-serif}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}small{color:#9dd9ce;letter-spacing:.12em}h1{margin:0;font-size:clamp(27px,3vw,38px)}h2{font-size:17px;margin:0}p{color:#b5cbd3;margin:5px 0 15px}
+button,select,label.file{cursor:pointer;padding:6px 12px;border:1px solid #3d545d;background:#17303a;color:inherit;border-radius:6px;font:inherit}button:hover,select:hover,label.file:hover{border-color:#95dacc}
+button.on,#export{background:#a2dfd1;color:#112831}input[type=file]{display:none}nav{justify-content:flex-start}section{padding-top:16px;margin-top:16px;border-top:1px solid #30434e}
+main{display:grid;grid-template-columns:36% 1fr;gap:40px;margin-top:18px}aside{text-align:center;border-radius:12px;background:#101f29;padding:15px 10px}
+canvas{display:block;max-width:100%;height:min(64vh,660px);margin:auto;background:black;box-shadow:0 0 0 2px #354855;border-radius:6px}
+input[type=range]{accent-color:#99dace;width:100%;margin:10px 0}input[type=checkbox]{accent-color:#99dace}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px}.grid label{display:flex;align-items:center;justify-content:space-between}
+code,output{font:15px/1.6 Consolas,monospace;color:#f2c08c}#time{display:block;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}th,td{border-bottom:1px solid #2c444f;padding:6px 3px}th{color:#a7c4cb;font-weight:400}
+th:first-child,td:first-child{text-align:left}tr.active{background:#1d3441}.bad{color:#ffab96}.good{color:#9fdcca}#state{margin-top:9px}
+#jumps{gap:5px}#jumps button{padding:5px 10px;font-size:14px}#shotnote{margin-top:7px;color:#f4cfa7}
+@media(max-width:800px){main{grid-template-columns:1fr;gap:18px}canvas{height:54vh}body{font-size:14px;padding:17px 4vw}th,td{font-size:13px}aside{padding:10px}button,select,label.file{padding:5px 9px}}
+</style>
+<header><div><small>LYRIC CINEMA　 /　 竖屏审片</small><h1>两个字，都留在画面里</h1></div><button id="export">导出检查表 CSV</button></header>
+<p>先用长屏填满画面，再比较大字和紧凑两版。绿色框是沙字的范围，橙色边带是给界面留出的位置。</p>
+<nav id="editions"></nav>
+<main>
+<aside><canvas id="preview" width="540" height="1200" aria-label="手机取景模拟"></canvas>
+<output id="time"></output><input id="frame" type="range" min="0" value="0" aria-label="帧号">
+<div class="row"><button id="prev">−1 帧</button><button id="play">无声预览</button><button id="next">+1 帧</button></div></aside>
+<article>
+<div class="row"><h2>选一个屏幕</h2><label><input type="checkbox" id="guides" checked> 显示边界</label></div>
+<nav style="margin:12px 0"><select aria-label="屏幕比例" id="device"><option value="long">20∶9　1080 × 2400</option><option value="phone">16∶9　720 × 1280</option><option value="slim">19.5∶9　1080 × 2340</option><option value="shot" disabled>我的截图尺寸</option></select>
+<select id="mode" aria-label="画面缩放方式"><option value="cover">居中填满</option><option value="contain">显示完整画面</option></select></nav>
+<div id="margins" class="grid"></div>
+<div class="row"><label class="file">导入界面截图<input id="file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<label><input type="checkbox" id="overlay" disabled> 半透明叠看</label><button id="reset">恢复预设</button></div>
+<div role="status" id="shotnote"></div>
+<section><div class="row"><h2>逐帧最小余量</h2><code id="dims"></code></div>
+<table><thead><tr><th>版本</th><th>左</th><th>上</th><th>右</th><th>下</th><th>越界帧</th></tr></thead><tbody id="summary"></tbody></table>
+<div id="state"></div>
+<p>单位为当前屏幕像素。负值表示沙字检查框进入预留区。最后一列只统计还有字的帧，人物和空沙另看画面。</p>
+</section>
+<section><h2>回看关键帧</h2><nav style="margin-top:10px" id="jumps"></nav>
+<p>方向键逐帧看。回忆版切到牵手时，检查脸和手是否被遮住。页面用缩略图预览，成片细节和声音看原 MP4。</p>
+</section>
+<p>可导入自己的竖屏截图，按截图手动调整四边滑块。默认值只用于模拟。图片在本机读取，导出表只含数值。</p>
+</article>
+</main>
+<script>
+'use strict';
+const data=__STUDIO_DATA__, $=s=>document.getElementById(s), labels={standard:'大字版',tall:'紧凑版',echo:'回忆版'},
+presets={long:[1080,2400,43.2,240,129.6,480],phone:[720,1280,48,160,96,240],slim:[1080,2340,43.2,234,129.6,468]};
+let key='tall',n=0,dev=presets.long.slice(),shot=null,cache=new Map(),rows={},playing=false,raf,ticket=0;
+const canvas=$('preview'),ctx=canvas.getContext('2d'),names=['左','上','右','下'];
+function button(parent,text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;$(parent).append(b);return b}
+const buttons={};for(const k in data)buttons[k]=button('editions',labels[k],()=>{stop();key=k;n=Math.min(n,data[k].boxes.length-1);refresh()});
+names.forEach((lab,i)=>{
+ const div=document.createElement('div');
+ div.innerHTML='<label for="m'+i+'">'+lab+'侧预留<output id="v'+i+'"></output></label><input type="range" step=".1" min="0" id="m'+i+'">';
+ $('margins').append(div);
+ $('m'+i).oninput=()=>{stop();dev[i+2]=+$('m'+i).value;refresh()}
+});
+function projection(){
+ const [w,h]=dev,z=($('mode').value==='cover'?Math.max:Math.min)(w/720,h/1280);
+ return [z,(w-720*z)/2,(h-1280*z)/2]
+}
+function measure(b){
+ if(!b)return null;
+ const [w,h,l,t,r,d]=dev,[z,x,y]=projection();
+ return [x+z*b[0]-l,y+z*b[1]-t,w-r-x-z*b[2],h-d-y-z*b[3]]
+}
+const fail=m=>m&&Math.min(...m)<-1e-7,pretty=x=>x.toFixed(1);
+function snapshot(k,f){
+ const id=k+'-'+f;
+ if(!cache.has(id)){
+  const img=new Image();img.src='data:image/jpeg;base64,'+data[k].stills[f];
+  cache.set(id,img);
+  if(cache.size>24)cache.delete(cache.keys().next().value)
+ }
+ return cache.get(id)
+}
+async function show(){
+ const turn=++ticket;
+ const [w,h,l,t,r,b]=dev,[z,x,y]=projection(),rect=data[key].boxes[n],m=rows[key][n];
+ $('frame').value=n;$('time').textContent='N'+String(n).padStart(3,'0')+'　'+(n*1001/24000).toFixed(3)+' 秒';
+ $('state').className=fail(m)?'bad':'good';
+ $('state').textContent=m?(fail(m)?'当前帧进入预留区　':'当前帧通过　')+names.map((s,i)=>s+' '+pretty(m[i])).join('　'):
+ (key==='echo'&&n>=132&&n<204?'牵手镜头，人工检查脸和手。':'沙字已经冲净。');
+ const img=snapshot(key,n);
+ if(!img.complete)await img.decode();
+ if(ticket!==turn)return;
+ ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);ctx.fillStyle='#030709';ctx.fillRect(0,0,w,h);
+ ctx.drawImage(img,x,y,z*720,z*1280);
+ if(shot&&$('overlay').checked&&$('device').value==='shot'){
+  ctx.globalAlpha=.42;ctx.drawImage(shot,0,0,w,h);ctx.globalAlpha=1
+ }
+ if($('guides').checked){
+  ctx.fillStyle='rgba(221,125,63,.29)';ctx.beginPath();ctx.rect(0,0,w,h);ctx.rect(l,t,w-l-r,h-t-b);ctx.fill('evenodd');
+  ctx.lineWidth=w/300;ctx.strokeStyle='#fdd19c';ctx.setLineDash([w*.02,w*.013]);ctx.strokeRect(l,t,w-l-r,h-t-b);ctx.setLineDash([]);
+  if(rect){
+   ctx.strokeStyle=fail(m)?'#ff795e':'#7dffcd';ctx.lineWidth=w/210;
+   ctx.strokeRect(x+z*rect[0],y+z*rect[1],(rect[2]-rect[0])*z,(rect[3]-rect[1])*z)
+  }
+ }
+}
+function refresh(){
+ const [w,h]=dev;
+ canvas.width=540;canvas.height=Math.round(540*h/w);$('dims').textContent=w+' × '+h;
+ for(let i=0;i<4;i++){
+  $('m'+i).max=Math.floor(.45*dev[i%2]);$('m'+i).value=dev[2+i];$('v'+i).textContent=pretty(dev[i+2])+' px'
+ }
+ $('summary').replaceChildren();
+ for(const k in data){
+  buttons[k].classList.toggle('on',k===key);
+  rows[k]=data[k].boxes.map(measure);
+  const active=rows[k].filter(Boolean),tr=document.createElement('tr');
+  if(k===key)tr.className='active';
+  const cells=names.map((v,i)=>Math.min(...active.map(m=>m[i])));
+  tr.innerHTML='<td>'+labels[k]+'</td>'+cells.map(v=>'<td class="'+(v<0?'bad':'good')+'">'+pretty(v)+'</td>').join('')+
+    '<td>'+active.filter(fail).length+' / '+active.length+'</td>';
+  $('summary').append(tr)
+ }
+ $('frame').max=data[key].boxes.length-1;
+ $('jumps').replaceChildren();
+ const cues=Object.fromEntries(data[key].marks.map(v=>[v.name,v.frame]));
+ const jumps=[['我们',0],['第一道浪',cues.men_half],['只剩我',cues.men_clean]];
+ if(key==='echo')jumps.push(['牵手',132],['回海边',204]);
+ jumps.push(['第二道浪',cues.wo_half],['冲净',cues.wo_clean],['片尾',+$('frame').max]);
+ for(const [text,frame] of jumps)button('jumps',text,()=>jump(frame));
+ return show()
+}
+function stop(){playing=false;cancelAnimationFrame(raf);$('play').textContent='无声预览'}
+function jump(v){stop();n=Math.min(+$('frame').max,Math.max(0,v));return show()}
+$('frame').oninput=()=>jump(+$('frame').value);$('prev').onclick=()=>jump(n-1);$('next').onclick=()=>jump(n+1);
+$('play').onclick=()=>{
+ if(playing){stop();return}
+ if(n===+$('frame').max)n=0;
+ const begin=performance.now(),first=n;playing=true;$('play').textContent='暂停';show();
+ function run(t){
+  if(!playing)return;
+  const f=Math.min(+$('frame').max,first+Math.floor(Math.max(0,t-begin)*24/1001));
+  if(f!==n){n=f;show()}
+  if(f===+$('frame').max)stop();else raf=requestAnimationFrame(run)
+ }
+ raf=requestAnimationFrame(run)
+};
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,select')||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();jump(n+(e.key==='ArrowLeft'?-1:1))}
+});
+function device(){
+ stop();dev=presets[$('device').value].slice();
+ const loaded=$('device').value==='shot';$('overlay').disabled=!loaded;$('overlay').checked=loaded;
+ $('shotnote').textContent=loaded?'已用截图尺寸。请按界面位置调四边。':'';
+ return refresh()
+}
+$('device').onchange=device;$('reset').onclick=()=>{$('device').value='long';$('mode').value='cover';$('guides').checked=true;device()};
+$('mode').onchange=()=>{stop();refresh()};$('guides').onchange=$('overlay').onchange=show;
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ const u=URL.createObjectURL(f);
+ try{
+  if(!['image/jpeg','image/png','image/webp'].includes(f.type))throw Error('请选择 PNG、JPG 或 WebP 截图。');
+  const im=new Image();im.src=u;await im.decode();
+  const w=im.naturalWidth,h=im.naturalHeight;
+  if(h<=w||h>3*w||w<180)throw Error('请用完整的竖屏手机截图。');
+  shot=im;presets.shot=[w,h,...[w*.04,h*.1,w*.12,h*.2].map(x=>+x.toFixed(1))];
+  $('device').querySelector('[value=shot]').disabled=false;$('device').value='shot';await device()
+ }catch(err){$('shotnote').textContent=err.message}finally{URL.revokeObjectURL(u);e.target.value=''}
+};
+function csv(){
+ let lines=['edition,N,W,H,mode,reserved_left,reserved_top,reserved_right,reserved_bottom,free_left,free_top,free_right,free_bottom,status'];
+ for(const k in rows)rows[k].forEach((m,i)=>lines.push([k,i,...dev.slice(0,2),$('mode').value,...dev.slice(2),
+  ...(m?m.map(x=>x.toFixed(4)):['','','','']),m?(fail(m)?'overlap':'clear'):(k==='echo'&&i>=132&&i<204?'people':'washed')].join(',')));
+ return lines.join('\r\n')
+}
+$('export').onclick=()=>{const a=document.createElement('a');a.download='phone-check.csv';a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+const ready=refresh();
+</script></html>

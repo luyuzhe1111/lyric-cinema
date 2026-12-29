@@ -1,8 +1,16 @@
 # 雨窗接雪路的声音剪辑与达芬奇交接
 
+手写沙字可按[听见落笔](pen-foley.md)第五节录制湿沙、干颗粒和木棒转折，按落笔表替换程序拟音。
+
+想做脚步的重量和画外声，读[最后一步第四节](step-cut.md)。把脚跟与前掌分开做，再听声音比画面晚 125 毫秒时的变化。
+
+想把全长 WAV 连同画面切口一起交给剪辑师，见[双工程交接与立体声复查](edit-bridge.md)。
+
 用这页解决四件事。风声该提前多少，怎样只让环境声避开歌词，怎样把分轨交给下一位剪辑师，怎样确认导出没有错位。直接做检查可跳到第五节。
 
 ## 一、先用相同画面做两个声音版本
+
+若下一镜仍在下雨，试着让玻璃近处的雨点先出现，再换空间。实测例见[雨窗、电话与空亭](rain-booth.md)。两次声音过渡都比画面早 12 帧，连续的环境底声贯穿全片，三条效果轨可分别静音试听。
 
 ![J 版和 L 版的雨声、风声交叠区间及增益实测](sound-cuts.png)
 
@@ -83,7 +91,7 @@
 
 需要完整保留指定音轨时，见[原音与声画同步](continuity.md)。可同时指定 `--source-audio` 和 `--reference`，前者核对编码数据，后者检查时间。原音模式按来源核对格式，不强制改成练习的 48 kHz。
 
-[check_mix.py](../scripts/check_mix.py) 适用于已有完整成片和 cues.py 编译的整数帧率 timeline.json。安装环境需能调用 ffmpeg、ffprobe，且 FFmpeg 有 ebur128 真峰值支持。只有加 --reference 时需要 NumPy。以下操作只读本地媒体，报告写入新目录。
+[check_mix.py](../scripts/check_mix.py) 支持 cues.py 编译的整数帧率 timeline.json，也支持 fps 写成 "24000/1001" 等正分数字符串的审片表。使用 --reference 时可在 cuts 数组填写成片切入帧，逐个追加声音检测窗口，见[空沙接远海](coast-cut.md)。安装环境需能调用 ffmpeg、ffprobe，且 FFmpeg 有 ebur128 真峰值支持。只有加 --reference 时需要 NumPy。以下操作只读本地媒体，报告写入新目录。
 
 ```powershell
 ffprobe -version

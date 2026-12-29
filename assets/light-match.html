@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>只剩一盏灯 · 亮点匹配</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:28px 4vw 38px;max-width:1350px;background:#0a151f;color:#f3eee0;font:15px/1.65 "Microsoft YaHei",sans-serif}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1{font-size:clamp(28px,3vw,42px);margin:0;letter-spacing:.03em}h2{font-size:16px;margin:0}
+small{color:#9adbd0;letter-spacing:.13em}p{color:#b2c7d6;margin:5px 0 15px}.pair,.lab{display:grid;grid-template-columns:1fr 1fr;gap:23px}
+canvas{width:100%;height:auto;display:block;background:#14293c;border-radius:5px}.pair canvas{cursor:crosshair;margin:8px 0}label,button{font:inherit;color:inherit}
+.file,button{display:inline-block;cursor:pointer;background:#193040;padding:5px 13px;border:1px solid #365060;border-radius:6px}button:hover,.file:hover{border-color:#a8ddd4}
+button:disabled{opacity:.45;cursor:default}button.on,.save{background:#a1dbd0;color:#0d2630;border-color:#a1dbd0}input[type=file]{display:none}
+code,b{color:#f2c28e;font:16px/1.55 Consolas,monospace}section{min-width:0}.lab{margin-top:18px;padding-top:19px;border-top:1px solid #2c4351;align-items:start}
+nav{justify-content:flex-start;margin:10px 0}input[type=range]{width:100%;accent-color:#a1dbd0;margin:12px 0}
+#report{white-space:pre-wrap;color:#dce5e8;background:#122330;padding:12px 15px;border-radius:6px;min-height:98px;margin:0;font:15px/1.58 Consolas,"Microsoft YaHei",monospace}
+#msg{color:#f2c28e;margin:6px 0}input[type=checkbox]{accent-color:#a1dbd0}
+@media(max-width:820px){.lab,.pair{grid-template-columns:1fr;gap:14px}body{font-size:14px;padding:18px 4vw}.row{gap:4px}}
+</style>
+<header><div><small>LYRIC CINEMA　 /　 匹配剪辑</small><h1>只剩一盏灯</h1></div><button id="reset">恢复灯与月</button></header>
+<p>在两张图上分别点一下要衔接的位置。先看切前，再切到原构图和对齐后，留意眼睛有没有追着亮点跑。</p>
+<div class="pair">
+<section><div class="row"><h2>前镜　目标位置</h2><label class="file">换前镜<input id="file0" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
+<canvas id="c0" width="1280" height="720" aria-label="前镜目标点"></canvas><div class="row"><code id="p0"></code><button id="edit0">微调前镜</button></div></section>
+<section><div class="row"><h2>后镜　原始位置</h2><label class="file">换后镜<input id="file1" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
+<canvas id="c1" width="1280" height="720" aria-label="后镜起始点"></canvas><div class="row"><code id="p1"></code><button id="edit1">微调后镜</button></div></section>
+</div>
+<div class="lab"><section><canvas id="view" width="1280" height="720" aria-label="切口预览"></canvas></section>
+<section><div class="row"><h2>试切</h2><label><input type="checkbox" id="cross"> 显示前镜位置</label></div>
+<nav><button id="before">1　切前</button><button id="open">2　原构图</button><button id="match">3　对齐后</button></nav>
+<div class="row"><label for="zoom">希望放大的倍数</label><b id="value"></b></div>
+<input type="range" min="100" max="200" id="zoom" value="136">
+<pre id="report"></pre><div role="status" id="msg"></div>
+<div class="row"><button class="save" id="save">保存参数 JSON</button><span>方向键微调选中点，Shift 加速</span></div>
+</section></div>
+<p>可在本机选用 16∶9 的 JPG、PNG 或 WebP。统一按 1280 × 720 像素中心计算。此页只预览静帧，画面不上传。数字键 1、2、3 试切。</p>
+<script>
+'use strict';
+const data=__STUDIO_DATA__;
+const $=id=>document.getElementById(id), mode=['before','open','match'];
+let frames=[],pts=[],picked=1,tab=2,params=null;
+const clamp=(v,m,M)=>Math.max(m,Math.min(M,v)),fmt=(n,d=2)=>n.toFixed(d);
+function draw(id,img,z=1,x=0,y=0,dot=null){
+ const g=$(id).getContext('2d');
+ g.clearRect(0,0,1280,720);g.imageSmoothingQuality='high';
+ g.drawImage(img,x+.5*(1-z),y+.5*(1-z),1280*z,720*z);
+ if(dot){
+  g.save();g.translate(...dot);
+  for(const [width,ink] of [[5,'#0c1822'],[2.6,'#f9c48a']]){
+   g.strokeStyle=ink;g.lineWidth=width;g.beginPath();g.arc(0,0,39,0,Math.PI*2);g.stroke();
+   for(let j=0;j<4;j++){g.beginPath();g.moveTo(9,0);g.lineTo(51,0);g.stroke();g.rotate(Math.PI/2)}
+  }g.restore()
+ }
+}
+function refresh(){
+ if(frames.length!==2)return;
+ for(let k=0;k<2;k++){
+  draw('c'+k,frames[k],1,0,0,pts[k]);$('p'+k).textContent=pts[k].map(q=>fmt(q)).join('  /  ');
+  $('edit'+k).classList.toggle('on',k===picked)
+ }
+ const [[a,b],[x,y]]=pts, floor=Math.max(1,a/x,b/y,(1279-a)/(1279-x),(719-b)/(719-y)),
+ gap=Math.hypot(a-x,b-y),wish=+$('zoom').value/100,z=Math.max(wish,floor),dx=a-z*x,dy=b-z*y,valid=z<=2;
+ $('value').textContent=fmt(wish)+' ×';
+ if(!valid&&tab===2)tab=1;
+ $('match').disabled=$('save').disabled=!valid;
+ mode.forEach((id,i)=>$(id).classList.toggle('on',i===tab));
+ draw('view',frames[tab?1:0],tab===2?z:1,tab===2?dx:0,tab===2?dy:0,$('cross').checked?pts[0]:null);
+ $('report').textContent='原始间距   '+fmt(gap)+' px     最小倍率   '+fmt(floor,4)+' ×\n'+
+ (valid?'实际倍率   '+fmt(z,4)+' ×\n平移量     X  '+fmt(dx)+'     Y  '+fmt(dy):'需要放大超过两倍。请换一个切点，或把两点靠近。');
+ $('msg').textContent=valid&&floor>wish?'为避免黑边，已自动提高放大倍数。':'';
+ params=valid?{size:[1280,720],point:pts[1],target:pts[0],scale:z,tx:dx,ty:dy,required_scale:floor,original_gap_px:gap,
+ source_bounds:[-dx/z,-dy/z,(1279-dx)/z,(719-dy)/z]}:null
+}
+function pick(k,x,y){picked=k;pts[k]=[clamp(x,k,1279-k),clamp(y,k,719-k)];tab=2;refresh()}
+async function load(url){let img=new Image();img.src=url;await img.decode();return img}
+async function reset(){
+ frames=await Promise.all(data.frames.map(b=>load('data:image/jpeg;base64,'+b)));
+ pts=data.points.map(v=>v.slice());picked=1;tab=2;$('zoom').value=data.zoom;$('cross').checked=false;refresh()
+}
+for(let i=0;i<2;i++){
+ $('c'+i).onclick=e=>{const r=e.target.getBoundingClientRect();pick(i,(e.clientX-r.left)*1280/r.width-.5,(e.clientY-r.top)*720/r.height-.5)};
+ $('edit'+i).onclick=()=>{picked=i;refresh()};
+ $('file'+i).onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const u=URL.createObjectURL(f);
+  try{
+   if(!['image/jpeg','image/png','image/webp'].includes(f.type))throw Error('格式不支持');
+   const img=await load(u);
+   if(img.naturalWidth*9!==img.naturalHeight*16)throw Error('请先把图片裁成 16∶9。');
+   frames[i]=img;pick(i,639.5,359.5)
+  }catch(err){$('msg').textContent=err.message}finally{URL.revokeObjectURL(u);e.target.value=''}
+ }
+}
+function select(i){if(i!==2||params){tab=i;refresh()}}
+mode.forEach((id,k)=>$(id).onclick=()=>select(k));
+$('zoom').oninput=()=>{tab=2;refresh()};$('cross').onchange=refresh;$('reset').onclick=reset;
+document.addEventListener('keydown',e=>{
+ if(frames.length!==2||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(['1','2','3'].includes(e.key)){select(+e.key-1);return}
+ const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(v&&e.target!==$('zoom')){e.preventDefault();pick(picked,...pts[picked].map((a,i)=>a+v[i]*(e.shiftKey?10:1)))}
+});
+$('save').onclick=()=>{
+ if(!params)return;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(params,null,2)],{type:'application/json'}));
+ a.download='light-match.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+};
+const ready=reset();
+</script></html>

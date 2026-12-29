@@ -1,0 +1,78 @@
+{
+  "width": 1280,
+  "height": 720,
+  "frames": 288,
+  "fps": "24000/1001",
+  "cues": [],
+  "impacts": [],
+  "cuts": [
+    72,
+    180
+  ],
+  "shots": [
+    {
+      "id": "99839",
+      "first": 0,
+      "stop": 72,
+      "source_in": 242,
+      "source_out": 314
+    },
+    {
+      "id": "100868",
+      "first": 72,
+      "stop": 180,
+      "source_in": 24,
+      "source_out": 132
+    },
+    {
+      "id": "100869",
+      "first": 180,
+      "stop": 288,
+      "source_in": 127,
+      "source_out": 235
+    }
+  ],
+  "names": {
+    "1": "雨窗灯斑",
+    "2": "雨滴到按键",
+    "3": "空亭"
+  },
+  "markers": [
+    {
+      "frame": 0,
+      "name": "雨窗"
+    },
+    {
+      "frame": 60,
+      "name": "玻璃声入"
+    },
+    {
+      "frame": 72,
+      "name": "切到电话"
+    },
+    {
+      "frame": 99,
+      "name": "雨滴变软"
+    },
+    {
+      "frame": 123,
+      "name": "近景退去"
+    },
+    {
+      "frame": 144,
+      "name": "按键清晰"
+    },
+    {
+      "frame": 168,
+      "name": "外雨抬起"
+    },
+    {
+      "frame": 180,
+      "name": "切到亭外"
+    },
+    {
+      "frame": 261,
+      "name": "声音淡出"
+    }
+  ]
+}

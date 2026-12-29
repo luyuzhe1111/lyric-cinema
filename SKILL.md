@@ -1,11 +1,11 @@
 ---
 name: lyric-cinema
-description: 根据歌曲片段和中文歌词策划与制作横画幅音乐短片。适合按参考保留原曲换画面、用用户提供的局部图做转场、修复镜头衔接、孤独空镜卡点、手写歌词、Blender 动画转实景、达芬奇合成调色和声画质检。新片可先提问选稿，已有成片按反馈续改。仅查歌词或单纯转写字幕时无需使用。
+description: 策划和制作科普动效、歌词短片、运动混剪、产品特写和人物叙事视频，支持竖屏重构图和手机验收。适合按参考保留原曲换画面、用用户提供的局部图做转场、修复镜头衔接、孤独空镜卡点、手写歌词、湿沙刻字、逐笔划沙拟音与海浪冲刷、Blender 动画转实景、达芬奇合成调色、Blender VSE 分轨工程、FCP 7 XML 交接和声画质检。新片可先提问选稿，已有成片按反馈续改。仅查歌词或单纯转写字幕时无需使用。
 ---
 
 # 歌词映像
 
-以用户当次指示为先。默认中文沟通，用户给歌曲与歌词，创作者负责寻找可用实拍、原创动画、剪辑与调色。延续本项目已选偏好，无需每次重问画风。
+以用户当次指示为先。默认中文沟通。根据任务查证资料、选择可用实拍、制作动画、剪辑与调色。仅在需要配歌的作品中核对歌曲与歌词。延续本项目已选偏好，无需每次重问画风。
 
 ## 先看这次要改什么
 
@@ -13,38 +13,81 @@ description: 根据歌曲片段和中文歌词策划与制作横画幅音乐短�
 - **新片**。用户希望先聊就针对关键句提问。没有选定方向时按下方流程给两种构思。说“你来设计”、已经选定或给出充分要求时直接制作。催进度时先交能播放且检查过的短片，再整理工程。
 - **参考**。优先核对用户链接里的实际剪辑版本。区分歌曲、表演版本、声音片段和画面。保留指定音轨时锁定起点、长度和速度。用原创场景、获准的实拍和用户提供的局部元素重新构图。相同风格可以借鉴景别、节奏和色光，画面内容依照这次授权选择。
 
-## 已选的感觉
+## 按题材选择方向
+
+先辨认这次要表现的是动作、产品变化、人物关系还是歌词情绪。收集新参考时轮换题材与作品，记录实际看片、主创文字和原创练习各自的依据。科普动效先核实变量与模型边界，运动和产品片先找动作。三类练习见下表。以下情绪偏好只用于对应的歌词和续剪场景。
 
 优先探索“前面有点可爱，副歌突然只剩一个人和真实天地”的反差。适合的歌词里让人物装作没事，用反复等消息、下意识的小动作泄露焦虑，再让温暖的过去和空荡的现在撞在一起。有手写字的段落可用鼓花快切回忆，让主字和大景同拍落下。纯空镜段让人物与文字同时退场，停在越来越空的环境里。保留安静与爆发之间的落差。按歌词选用，不给每首歌安排相同剧情。具体做法见[镜头设计](references/direction.md)。
 
-海边的孤独感优先沿用用户选定的处理。让字像人亲手划进湿沙，字槽有阴影，沟沿带沙粒。海水冲到哪里就擦掉哪里，退潮后多留一会儿空沙。给观众时间看清原来有字的位置。换场景时也先想清楚，环境经过之后会留下什么变化。
+用户指定海边的孤独感时沿用已选处理。让字像人亲手划进湿沙，字槽有阴影，沟沿带沙粒。海水冲到哪里就擦掉哪里，退潮后多留一会儿空沙。给观众时间看清原来有字的位置。换场景时也先想清楚，环境经过之后会留下什么变化。
 
 ## 按任务找到具体做法
 
 | 当前要解决的问题 | 读哪份文件，产出什么 |
 | --- | --- |
+| 做科普动画、双视角讲解、月相模拟或按数据检查渲染 | [月亮为什么有圆缺](references/lunar.md) · 看[八相对照](references/lunar.jpg)，用[生成器](scripts/lunar.py)制作离线演示与视频，按[口播时间](references/lunar-lines.json)配音，再[检查月盘](scripts/lunar_check.py)。 |
+| 运动广告、街舞、篮球、滑板、拳击或多人分屏合拍 | [离地](references/relay.md) · 先看[动作分镜](references/relay.jpg)，再用[十段实拍方案](references/relay.json)和[逐帧练习页生成器](scripts/relay_lab.py)拆动作与切点。 |
+| 产品广告、咖啡特写、物件定格、人物关系，或想换种视频学习 | [选题与机位](references/genre-study.md) · 看[五镜十二秒](references/coffee.jpg)，用[源片扫描器](scripts/shot_scan.py)找内置硬切与黑尾，再选动作。 |
 | 指定同一段歌换画面、局部截图转场、连接生硬，或想要更多孤独空景 | [转场和空镜续剪](references/continuity.md) · 从两张底图对齐动作和光心，按情绪筛镜，验证原音与切点。 |
 | 手头只有一句歌词，想选创意 | [四条抖音参考与叙事](references/direction.md) · 确定反复出现的动作和第二次变化，再给两套构思。 |
 | 想找实拍或学剪辑 | [实拍候选与 B 站练习](references/footage.md) · 按歌词找片、复查许可，区分封面观察和实际看片。 |
 | 想从现成镜头找切入帧、查黑场或处理混合帧率 | [源帧与八秒练习](references/source-cuts.md) · 按视觉动作定位，换算时间线位置。雨窗接雪弯附“走”字笔路和可编译的节拍表。 |
+| 想听见沙上落笔和犹豫，等潮水盖过最后一捺 | [听见落笔](references/pen-foley.md) · [波形分镜](references/pen-foley.jpg) · 用[画板](scripts/one_swell.py)加 `--foley` 试听、导出划沙分轨和混音，用[逐笔检查器](scripts/foley_check.py)核对抬笔静音。 |
+| 想看“你”一笔笔写完再被冲掉，或让字在长屏避开按钮 | [写完再让浪来](references/swell-pen.md) · 看[七笔和长屏对照](references/swell-pen.jpg)，用[画板生成器](scripts/one_swell.py)加 `--write-on` 导出逐帧余量与剪辑点，做[小尺寸压缩复查](scripts/pen_proxy.py)。 |
+| 想看同一道浪先冲走“你”再带走“等”，一直看见水退、沙面露出来 | [一阵浪，两个字](references/one-swell.md) · 先比较[三种摆位](references/one-swell.jpg)。用[双格画板生成器](scripts/one_swell.py)试字与慢拉远，用[逐帧检查](scripts/swell_check.py)核对 288 帧海浪是否连续。 |
+| 海水盖住了字位，想看清原来那块沙，或比较定镜与向右移 | [回到空沙](references/clean-return.md) · [四个结尾与同帧对照](references/clean-return.jpg)。用[剪辑台生成器](scripts/clean_return.py)取无字底片回岸，用[残影检查](scripts/plate_check.py)核对导出片的最后 36 帧。 |
+| 要把沙字剪进 10、12 或 15 秒，保留两次海浪的原速 | [把等待剪短](references/short-wait.md) · 先比[湿沙、礁石、切近、跳切](references/short-wait.jpg)，用[离线剪辑台生成器](scripts/short_wait.py)保留手写笔迹和海声，按新帧号检查冲净后是否反复。 |
+| 需要短视频首尾循环、接缝跳画或海声断一下 | [潮水又来](references/foam-loop.md) · 用[循环渲染器](scripts/foam_loop.py)把连续实拍分置首尾。用[接缝检查](scripts/loop_check.py)读取 MP4 的实际首末帧和声音，生成[双版审片页](scripts/loop_desk.py)。 |
+| 沙字冲净后让鸟飞出画面，比较定机和跟拍，或排查慢放卡顿 | [鸟飞走后](references/bird-exit.md) · 用[剪辑脚本](scripts/bird_exit.py)筛除近重复动作，生成三支竖片和离线取景页。调节跟多久，核对翼尖和出画后的空镜时长。 |
+| 想自己写一两个字，让浪把“等你”冲成“等”，再冲净左字 | [手写双格与剪辑点](references/wait-studio.md) · 用[生成器](scripts/wait_studio.py)制作离线画板，保存笔迹、冲刷时间表与有声 MP4。用[逐帧验收](scripts/studio_check.py)的 `--frames 480` 检查交付。 |
+| 想把沙上的“我们”做成手机满屏，或用截图检查长屏遮挡 | [双字竖版与回忆剪口](references/we-mobile.md) · 从原始沙面[重排和渲染](scripts/we_mobile.py)，[测压缩后的字槽对比度](scripts/we_phone_check.py)，用[离线审片页](scripts/we_phone_desk.py)对照截图并导出逐帧余量。 |
+| 让“我们”被冲成“我”，再把最后一个字带走 | [从我们到我](references/we-tide.md) · 用[离线摆位工具](scripts/we_desk.py)分别检查两道浪的范围。[合成脚本](scripts/we_tide.py)支持全程无人慢拉远，或用牵手剪影接回忆版。 |
+| 横版海边，第一道浪带走右点，第二道冲净全字 | [两道浪](references/two-waves.md) · 先跟住沙面再累计擦除，比较慢慢拉远与三笔对切。用[双版脚本](scripts/two_waves.py)和[逐帧对照](scripts/wave_review.py)排查退水残字。 |
+| 两盏灯熄掉一盏、灯光接月亮，或用自己的截图对齐转场 | [只剩一盏灯](references/lamp-moon.md) · 用[对位工具](scripts/light_match.py)算最低倍率和偏移，用[雪林练习](scripts/lamp_moon.py)做局部熄灯、黄昏转夜与慢慢拉开。 |
+| 想让冲净的海滩变成床头照片，画面最后只剩空房间 | [床头的海](references/sea-picture.md) · 用[合成脚本](scripts/sea_picture.py)从三条边重建画框，对比慢慢拉远和直接切空床。用[离线审片页生成器](scripts/picture_lab.py)分轨试听海声与房间声。 |
+| 想让最后一笔迟一点落下，保留手写节奏或存草稿 | [最后一点，等一等](references/last-dot.md) · 只让笔停，海水继续走。用[逐帧表](scripts/last_dot.py)倒算读字余量，比较原速、六帧停顿和自写节奏。 |
+| 想边看海浪边试听自己的声音，比较画面早晚几帧 | [潮声与落点](references/sync-desk.md) · 用[离线试听台](scripts/sync_desk.py)标记声音与画面差值，导出 CSV 和审片字幕。用[对照渲染](scripts/sync_proof.py)生成 A/B 片，保留同一段声音。 |
+| 想让冲刷节点跟歌曲重音对齐 | [歌曲节拍定位](references/beat-mapping.md) · 先从 WAV 提取候选能量峰，再把右点初触、整字过半和沟沿清空与歌曲试听比对。用 [beat_map.py](scripts/beat_map.py) 输出候选帧，不自动改动水面。 |
+| 要在浏览器里写一个字，让海水冲净并直接保存有声 MP4 | [写一个字给海](references/sand-studio.md) · 用[网页生成器](scripts/sand_studio.py)组装 312 帧离线编辑器。试笔顺、定镜和拉远，量退潮残影，再用[成片检查](scripts/studio_check.py)核对帧与声音。 |
+| 想用自己的手写字，或让一股斜浪分笔冲掉“心” | [斜浪与试写](references/slant-tide.md) · 比较定镜与拉远。用[试写页](scripts/foam_lab.py)、[浪线提取](scripts/foam_line.py)、[沙字合成](scripts/slant_tide.py)与[亮度序列](scripts/foam_matte.py)保住字槽，检查退潮残影。 |
 | 想把字写进湿沙，让海水冲掉并留下空镜 | [潮退以后 · 沙字与浪线](references/tide.md) · 做凹痕、侧光、永久冲刷和退潮声。用 [tide.py](scripts/tide.py) 输出遮罩、逐帧表和合成。 |
+| 字像墨迹、沟沿太亮，或想对比不同光向 | [留在沙上的光](references/wet-sand.md) · 按[湿沙侧光配置](references/wet-sand.json)重算阴影与反光。用[离线对照页生成器](scripts/sand_compare.py)在五帧间切换、比较八组设置，确认浪退后没有残影。 |
+| 想先看“心”一笔笔刻进沙里，再被浪冲掉 | [落笔，潮来 · 动态沙字](references/trace.md) · 按四笔落点重建字槽、给提笔留静音，核对收笔到水来的间隔。附 [43 帧笔路](references/trace-strokes.json)和[分轨脚本](scripts/trace_sound.py)。 |
+| 想用温暖动画接孤独实拍，或让小船随水面浮动 | [寄不出的信 · 纸船接沙字](references/paper-boat.md) · 用 [paper_boat.py](scripts/paper_boat.py) 搭折纸和水面，追踪红心减速的位置，再用 [boat_edit.py](scripts/boat_edit.py) 检查切到“心”时视线要移多远。 |
+| 想从脚步跟拍切到已写好的沙字，或比较落脚前后两刀 | [最后一步](references/step-cut.md) · 固定声音与退潮时刻，只改 11 帧。用[双版剪辑](scripts/step_cut.py)、[可调切点工程](scripts/step_roll.py)和[并排慢放](scripts/step_notes.py)练习。纯空镜仍用湿沙版。 |
+| 退潮后接远景、换镜时亮度突变，或要核对非整数帧率切点 | [空沙接远海](references/coast-cut.md) · 比较四个入点，用 [coast_cut.py](scripts/coast_cut.py) 测量前后反光，按同一帧号检查声音。 |
+| 想把空沙反光接到水面、抬头看远山，或决定叠化几帧 | [水光相接](references/glint.md) · 先对齐两条亮带，再看[硬切与长短叠化对比](references/glint.jpg)。用[转场脚本](scripts/glint.py)重剪或测自己的亮带位置。 |
+| 想比较留在岸边和飞向远海，或判断空镜是否动得太快 | [潮退之后 · 两个结尾](references/endings.md) · 统一开头和声音，再选末镜。附七条海岸素材实测、[双版剪辑](scripts/two_endings.py)和[画面运动测量](scripts/sea_motion.py)。 |
+| 同一镜内有两个分开的关注点，想竖屏先看空座再看雨滴，或只要手机沙字版 | [从空座到潮水](references/window-pan.md) · 按[关键帧](references/window-pan.json)移动裁框，切海边后停住。用[取景工具](scripts/window_pan.py)检查每帧余量，或[制作离线对照页](scripts/window_lab.py)。 |
+| 想满屏看清字，或担心裁掉人物、笔迹和反光 | [逐镜竖屏取景](references/portrait.md) · 对照完整横幅与满屏构图，用 [portrait.py](scripts/portrait.py) 验算每个镜头可用的裁切位置，保留原音。 |
+| 需要在手机上保留完整横幅 | [抖音竖屏交付](references/vertical-delivery.md) · 保留清晰横画幅，用同片虚化延展填充上下，检查手机安全区和竖版切点。 |
+| 想检查封面、手机小屏可读性或低码率压力 | [移动端封面与压缩验收](references/mobile-qc.md) · 生成独立封面和本地低码率代理，区分本地压力测试与平台实际转码。 |
+| 推近时字在滑、想测平面跟踪或判断何时停镜 | [沙字缓推与跟踪实测](references/shore-push.md) · 分开检查地面运动与浪花遮挡。用 [plane_track.py](scripts/plane_track.py) 导出跟踪矩阵，按四角和字心验收。 |
 | 不知道镜头怎么动、鼓点怎么切 | [运镜与逐帧剪辑](references/movement.md) · 标记人声与重拍，量前后镜头的接点，给出机位、焦点、字框和切点。含“山川”逐帧练习。 |
+| 想在车里先听到海，再切回沙上的“心”，或让雨珠随车窗受光 | [雨停以前，潮退以后](references/cab-rain.md) · 看[灯光和浪线的剪口](references/cab-rain.jpg)，用[雨窗合成](scripts/cab_rain.py)和[两镜剪辑](scripts/cab_shore.py)调整海声提前量，保留退潮后的空沙。 |
+| 想从玻璃雨滴移焦到远处，或用无人电话亭表现等待 | [没有拨出的电话](references/rain-booth.md) · 先听雨声再切画面。用 [focus_pull.py](scripts/focus_pull.py) 分开量前景变虚和主体变清，附[三镜剪辑](scripts/rain_booth.py)及[带标记的教学视频脚本](scripts/booth_notes.py)。 |
 | 要让门框掠过、空位逐渐显露，或检验三层视差 | [茶凉以后 · 横移实测](references/reveal.md) · 用 [reveal.py](scripts/reveal.py) 建立独立 Blender 场景，按门边投影和实际画面对齐歌词。 |
+| 想继续剪沙滩或雨夜样片、单独调整音效、交付 Blender 工程或达芬奇 XML | [一个字消失以后](references/edit-bridge.md) · 先看[关键帧与波形图](references/edit-bridge.jpg)，再按[沙滩](references/sand-edit.json)或[雨夜](references/booth-edit.json)建表。重链素材，核对分轨、剪口和尾部静音。 |
 | 已有选定方案，要建立工程 | [制作与交接](references/production.md) · 编译时间表，按笔路出透明字层，再进达芬奇。 |
 | 手写字有缝、收笔抖动或需要检查透明序列 | [手写字层实测与复现](references/ink-render.md) · 对照同一帧的采样效果、检查实际出字帧，用 [check_ink.py](scripts/check_ink.py) 查漏帧和透明区间。 |
 | 合成穿帮、调色跳变、渲染或交付检查 | [渲染与合成实操](references/finishing.md) · 先试最难的半秒，再核对整片。用 [review.py](scripts/review.py) 抽查素材或导出。 |
+| 想让海水冲走字的同时带走暖色，或检查调色后沙粒和高光 | [潮退，色凉 · 动态调色](references/ebb.md) · 用[银蓝色 3D LUT](assets/ebb-silver-33.cube)和[逐帧强度脚本](scripts/tide_grade.py)对齐冲刷过程，再用[调色前后对照](scripts/grade_check.py)测字位和亮度。 |
 | 想让下一镜的风声先来、上一镜的雨声延续，或检查声画同步 | [Fairlight 声画剪辑与分轨交接](references/fairlight.md) · 对齐环境声、音乐与字幕，用 [check_mix.py](scripts/check_mix.py) 回读音轨、真峰值及相对参考混音的偏移。 |
 
 只要求某个环节或维护技能时，直接处理该环节。新片尚需选择方向时沿用下面的选稿流程。用到的数值均要说明是实测、计划还是建议试值。未听过的歌曲不猜时间，未看过的片段不写成实测分镜。
 
-## 新片需要选稿时
+## 科普与数据动画
+
+先把观众需要理解的变化写成一句话。分开记录来源给出的事实、为示意省略的因素和渲染选择。先对关键位置做计算与无材质预览，再加纹理、灯光和中文解说。检查成片时把已解码的关键帧和原始变量表逐项对照。若用户指定数据集，以该版本和单位为准。
+
+## 歌词新片需要选稿时
 
 1. 试听指定版本，核对原唱、翻唱或混剪中实际唱到的字。标出起唱、气口、拖音、首次明显进鼓、最强转折和尾音。只有歌词时先按句给构思，时间标为待听音。缺选段时可提议最合适的一段并说明理由。只问确实会改变方案的问题。
 2. 用一句话写清“谁的感受，因哪个词发生了什么变化”。读[四条参考与镜头设计](references/direction.md)。按歌词选择叙事、笔迹、色彩和材质。优先横画幅，依主体运动、可用素材和文字留白决定比例。主动围绕关键句和进鼓瞬间问一两道有画面感的问题，把回答用于两套构思。
 3. 给 **A、B 恰好两个可选择的构思**。标题用具体意象。每套写开场动作、贯穿物、主景与关键字如何同帧落下、尾镜如何收住、拟用画幅、Blender 部分、实拍需求及难点。用 3–5 个有时间或歌词锚点的镜头描述观众真正看到的变化。两套在叙事视角、转场逻辑或空间尺度上有实质差别。推荐其一并解释歌词依据。已有合适素材可列带链接的候选，未找到的明确写成拟寻找。
 4. 问用户选 A、B 或怎样混合，随后停下。选定前只做试听、素材调研和文字分镜，不启动画面渲染。用户已明确选定或授权代选时直接继续。选定后不再要求重复确认同一决定。
 
-## 选定后制作
+## 歌词方案选定后制作
 
 1. 按[制作与交接](references/production.md)建独立项目目录。查验实际可用的 Blender、DaVinci Resolve、存储和素材。用视频理解工具或可靠的本地视听方法检查歌曲和候选片段。搜索实拍时核实来源页面、具体授权、可否修改与发布、署名和画质，保存来源表。未获可用素材时替换候选或提出原创镜头方案。教学参考只用于分析。用户指定且可用的音频和截图按约定范围使用。
 2. 每句定主动作、字形、景别、颜色、转场动机和时间。用 [cues.py](scripts/cues.py) 编译对齐表。给需要大字的段落安排主字随重拍落定，余笔随人声走。纯空镜段只在表中标记歌词和节拍，关掉可见字层。歌曲无鼓时用对应的音乐重音或释放心绪的换气点。未选部分不混入成片。

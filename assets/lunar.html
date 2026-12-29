@@ -1,0 +1,194 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<title>月亮为什么有圆缺？</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050b15;color:#e7edf3;font:16px/1.5 "Microsoft YaHei",sans-serif}
+main{max-width:1360px;margin:0 auto;padding:12px 20px 28px}canvas{display:block;width:100%;height:auto;max-height:77vh;object-fit:contain}
+.row,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row{margin:14px 0}
+button,select{font:inherit;background:#112236;color:#e0ecf8;padding:7px 13px;border:1px solid #34495a;border-radius:6px;cursor:pointer}
+button:hover,select:hover{border-color:#e8c08b}button[aria-pressed=true],#play{background:#ffd18e;color:#071320;border-color:#ffd18e;font-weight:600}
+input[type=range]{accent-color:#f7c387;margin:7px 0;min-width:160px;flex:1}
+label{display:flex;align-items:center;gap:4px}#info{font-variant-numeric:tabular-nums;color:#ffd18e;font-size:14px}
+small{display:block;color:#9bafc3;font-size:14px;margin-top:14px}a{color:#a4d4f6}button:disabled{opacity:.5}
+@media(max-width:760px){main{padding:8px}button,select{font-size:14px;padding:5px 9px}.row,nav{gap:6px}input[type=range]{flex-basis:100%}small{font-size:12px}}
+</style>
+<main>
+<canvas width="1920" height="1080" id="art" aria-label="左侧展示地月相对位置，右侧展示从地球上看到的月面明暗"></canvas>
+<div class="row"><button id="play">播放一轮</button><button id="prev">−1 帧</button><button id="next">+1 帧</button>
+<select id="speed" aria-label="播放速度"><option value="1">原速</option><option value=".5">半速</option><option value=".25">四分之一速</option></select>
+<input id="pos" aria-label="朔望月演示进度" type="range" min="0" max="480" value="120"><output id="info">载入月面中…</output></div>
+<nav id="steps" aria-label="八个月相"></nav>
+<div class="row"><button id="pair">对照下弦</button><label><input type="checkbox" id="plain">只看明暗分界</label><label><input type="checkbox" checked id="line">显示地月连线</label><button id="save">保存当前画面</button></div>
+<small>从上弦开始观察，点“播放一轮”回到新月。拖动进度条或用方向键逐帧比较。第 480 帧仅作闭环对照，成片最后一帧为 479。月面经灰度化和地形着色，暗面已提亮。匀速示意不用于查询具体日期的月相。<br>
+资料取自 <a href="https://science.nasa.gov/svs/cgi-moon-kit/">NASA SVS · CGI Moon Kit</a>，Ernie Wright，NASA/GSFC、Arizona State University，LRO LROC / LOLA。另见 <a href="https://science.nasa.gov/moon/moon-phases/">NASA 月相说明</a>。</small>
+</main>
+<script>
+const D=__STUDIO_DATA__;
+const $=s=>document.getElementById(s),art=$('art'),g=art.getContext('2d',{alpha:false});
+const pi=Math.PI,tau=2*pi,phases=['新月','蛾眉月','上弦月','盈凸月','满月','亏凸月','下弦月','残月'];
+const bright='#f4f6f6',muted='#98b2c7',gold='#ffcf89',teal='#7fe0dc';
+const sw=D.size, ox=453,oy=504,or=258,mx=1374,my=502,mr=sw/2;
+const stars=document.createElement('canvas'),disk=document.createElement('canvas');
+stars.width=1920;stars.height=1080;disk.width=disk.height=sw;
+const bg=stars.getContext('2d'),dc=disk.getContext('2d',{willReadFrequently:true}),pixels=dc.createImageData(sw,sw);
+let tex,ready=false,frame=120,run=0;
+function txt(s,x,y,size,color=bright,weight=400,align='left'){
+ g.font=weight+' '+size+'px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif';
+ g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y)
+}
+function seg(x,y,X,Y,c,w=1){
+ g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.strokeStyle=c;g.lineWidth=w;g.stroke()
+}
+function circle(x,y,r,c,border=null,w=1){
+ g.beginPath();g.arc(x,y,r,0,tau);
+ if(c){g.fillStyle=c;g.fill()}if(border){g.strokeStyle=border;g.lineWidth=w;g.stroke()}
+}
+function glow(x,y,r,c){
+ const b=g.createRadialGradient(x,y,0,x,y,r);b.addColorStop(0,c);b.addColorStop(1,'rgba(10,18,33,0)');circle(x,y,r,b)
+}
+function sky(){
+ const grad=bg.createRadialGradient(1180,295,80,1100,450,1200);
+ grad.addColorStop(0,'#12253d');grad.addColorStop(.62,'#091728');grad.addColorStop(1,'#06101e');
+ bg.fillStyle=grad;bg.fillRect(0,0,1920,1080);
+ let state=22391;
+ function rand(){state=(state*16807)%2147483647;return state/2147483647}
+ for(let i=0;i<1750;i++){
+  const x=rand()*1920,y=125+rand()*710,r=.25+rand()**6*1.35;
+  bg.fillStyle='rgba(184,213,243,'+(.09+rand()*.48)+')';
+  bg.beginPath();bg.arc(x,y,r,0,tau);bg.fill()
+ }
+}
+const xs=new Float32Array(sw*sw),zs=new Float32Array(sw*sw),edge=new Float32Array(sw*sw);
+let total=0;
+for(let i=0;i<xs.length;i++){
+ const x=((i%sw)+.5)/mr-1,y=(Math.floor(i/sw)+.5)/mr-1,r2=x*x+y*y;
+ xs[i]=x;zs[i]=Math.sqrt(Math.max(0,1-r2));edge[i]=Math.max(0,Math.min(1,(1-Math.sqrt(r2))*mr+.5));
+ if(r2<1)total++
+}
+function moon(s,c,simple){
+ let lit=0,sx=0;
+ const a=pixels.data;
+ for(let i=0;i<xs.length;i++){
+  if(!zs[i])continue;
+  const k=i*4,geom=xs[i]*s-zs[i]*c;
+  if(geom>0){lit++;sx+=xs[i]}
+  const dot=(tex[k+1]/127.5-1)*s-(tex[k+2]/127.5-1)*c;
+  const v=Math.min(249,Math.max(55,(tex[k]-176)*1.32+189));
+  const soft=Math.max(0,Math.min(1,geom*125+.5));
+  const diffuse=Math.sqrt(Math.max(0,dot)/(.24+.76*zs[i]));
+  const day=simple?1:Math.min(1.27,.22+.79*diffuse);
+  const l=simple?220:v;
+  const dark=simple?0:.052*l;
+  a[k]=(1-soft)*(10+dark)+soft*(l*day*1.02);
+  a[k+1]=(1-soft)*(17+dark*1.25)+soft*(l*day);
+  a[k+2]=(1-soft)*(28+dark*1.6)+soft*(l*day*.956);
+  a[k+3]=Math.round(255*edge[i])
+ }
+ dc.putImageData(pixels,0,0);
+ glow(mx,my,417,'rgba(148,185,221,.18)');
+ g.drawImage(disk,mx-mr,my-mr);
+ circle(mx,my,mr,null,'rgba(170,202,231,.27)',1.5);
+ return {fraction:lit/total,centroid:lit?sx/lit:0}
+}
+function earth(){
+ glow(ox,oy,128,'rgba(62,176,234,.34)');
+ const p=g.createRadialGradient(ox+49,oy-17,3,ox+21,oy-13,79);
+ p.addColorStop(0,'#acf3f1');p.addColorStop(.4,'#379bc2');p.addColorStop(.7,'#175783');p.addColorStop(1,'#0a243e');
+ circle(ox,oy,56,p,'#64bddd',1.5);
+ g.save();g.beginPath();g.arc(ox,oy,56,0,tau);g.clip();g.translate(ox,oy);
+ g.strokeStyle='rgba(219,253,253,.32)';g.lineWidth=1.4;
+ for(const v of [19,38,51]){g.beginPath();g.arc(0,0,v,0,tau);g.stroke()}
+ for(let i=0;i<12;i++){let a=i*pi/6;seg(0,0,56*Math.cos(a),56*Math.sin(a),'rgba(203,241,255,.22)',1)}
+ g.beginPath();g.arc(0,0,56,pi/2,pi*1.5);g.fillStyle='rgba(7,18,39,.69)';g.fill();g.restore();
+ g.fillStyle='#0b1b2e';g.fillRect(ox-34,oy+70,68,33);txt('地球',ox,oy+87,25,'#a5dedf',500,'center')
+}
+function orbit(s,c,theta){
+ let x=ox+or*c,y=oy-or*s;
+ circle(ox,oy,or,null,'#49637d',2);
+ for(let j=0;j<64;j++){
+  let a=tau*j/64,r=or+(j%8?7:15);
+  seg(ox+(or+2)*Math.cos(a),oy+(or+2)*Math.sin(a),ox+r*Math.cos(a),oy+r*Math.sin(a),j%8?'#34506c':'#7891a7',1.5)
+ }
+ if(theta>0){g.beginPath();g.arc(ox,oy,or,0,-theta,true);g.strokeStyle='#6ad4cf';g.lineWidth=3;g.stroke()}
+ for(let j=0;j<8;j++){const a=tau*j/8;circle(ox+or*Math.cos(a),oy-or*Math.sin(a),5,'#8ba7bb')}
+ if($('line').checked){g.setLineDash([8,8]);seg(ox,oy,x,y,'#7ed5ce',2);g.setLineDash([])}
+ earth();
+ for(let j=-2;j<=2;j++){
+  let y0=oy+58*j;const a=842+Math.abs(j)*4,b=1000;
+  const l=g.createLinearGradient(a,y0,b,y0);l.addColorStop(0,'#edbd7d');l.addColorStop(1,'#e9a45328');
+  seg(a,y0,b,y0,l,2);seg(a,y0,a+12,y0-6,gold,2);seg(a,y0,a+12,y0+6,gold,2)
+ }
+ txt('太阳光',913,341,27,gold,500,'center');
+ circle(x,y,39,'#0b1728','#89d7d9',2);circle(x,y,30,'#304054');
+ g.beginPath();g.arc(x,y,30,-pi/2,pi/2);g.fillStyle='#ffdaa1';g.fill();
+ const ex=ox+(or-84)*c,ey=oy-(or-84)*s;
+ g.fillStyle='#0b1b2e';g.fillRect(ex-32,ey-17,64,34);
+ txt('月球',ex,ey,23,bright,500,'center')
+}
+function phaseName(n){
+ const k=Math.round(n/120);
+ if(Math.abs(n-120*k)<.001)return phases[(2*k)%8];
+ return phases[2*Math.floor(n/120)+1]
+}
+function draw(n){
+ frame=Math.min(D.frames,Math.max(0,Math.round(n)));
+ n=frame;const t=n/D.frames,theta=tau*t,c=Math.cos(theta),s=Math.sin(theta),f=(1-c)/2;
+ g.drawImage(stars,0,0);
+ txt('月亮为什么有圆缺？',72,66,52,bright,700);
+ txt('从黄道北侧俯看',73,136,25,teal,500);
+ txt('从地球看  ·  北朝上示意',1060,136,25,teal,500);
+ txt('月龄',1030,65,26,muted,500);
+ txt((D.days*t).toFixed(2)+' 天',1112,63,38,bright,600);
+ txt('月盘亮面占比',1430,65,26,muted,500);
+ txt((100*f).toFixed(1)+'%',1846,63,43,gold,600,'right');
+ seg(72,101,1848,101,'#2a4159',1.5);
+ orbit(s,c,theta);
+ const result=moon(s,c,$('plain').checked);
+ txt('大小和距离未按比例 · 省略月食',72,818,21,muted);
+ txt('月面资料  NASA / GSFC  ·  ASU  ·  LRO',1846,818,20,muted,400,'right');
+ const cue=D.lines.filter(row=>row[0]<=n).at(-1)[1];
+ seg(72,854,1848,854,'#304359',1.5);
+ txt(cue,960,901,39,bright,600,'center');
+ const xx=115,dx=1690/8,yy=972;
+ seg(xx,yy,xx+1690,yy,'#38516b',3);seg(xx,yy,xx+t*1690,yy,gold,3);
+ for(let j=0;j<=8;j++){
+  const x=xx+j*dx,high=Math.round(n/60)===j;
+  circle(x,yy,6,j<=n/60?gold:'#698099');
+  txt(phases[j%8],x,1021,high?29:26,high?gold:muted,high?650:400,'center')
+ }
+ circle(xx+t*1690,yy,12,gold,'#0b1524',4);
+ $('info').value='N'+n+'  ·  '+(360*t).toFixed(2)+'°  ·  '+phaseName(n);
+ $('pos').value=n;
+ $('pair').textContent=n===120?'对照下弦':'对照上弦';
+ [...$('steps').children].forEach((b,i)=>b.setAttribute('aria-pressed',n===i*60||(i===0&&n===480)));
+ return {n,f,lit:result.fraction,centroid:result.centroid}
+}
+function stop(){cancelAnimationFrame(run);run=0;$('play').textContent='播放一轮'}
+function go(n){if(!ready)return;stop();return draw(n)}
+function play(){
+ if(!ready)return;
+ if(run){stop();$('play').textContent='继续播放';return}
+ const first=$('play').textContent==='继续播放'?frame:0,base=performance.now(),speed=Number($('speed').value);
+ $('play').textContent='暂停';
+ function step(now){let n=first+Math.round((now-base)*D.fps*speed/1000);if(n>=D.frames){draw(D.frames);stop();return}
+  if(n!==frame)draw(n);run=requestAnimationFrame(step)
+ }
+ step(base)
+}
+$('play').onclick=play;$('speed').onchange=stop;
+$('prev').onclick=()=>go(frame-1);$('next').onclick=()=>go(frame+1);
+$('pos').oninput=e=>go(e.target.value);$('plain').onchange=$('line').onchange=()=>go(frame);
+$('pair').onclick=()=>go(frame===120?360:120);
+phases.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>go(i*60);$('steps').appendChild(b)});
+$('save').onclick=()=>{if(!ready)return;stop();const a=document.createElement('a');a.href=art.toDataURL();a.download='moon-N'+frame+'.png';a.click()};
+document.addEventListener('keydown',e=>{
+ if(['INPUT','SELECT','BUTTON'].includes(e.target.tagName))return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(frame+(e.key==='ArrowRight'?1:-1))}
+});
+window.snapshotMoon=n=>{const r=go(n);return {...r,image:art.toDataURL('image/png').split(',')[1]}};
+async function init(){
+ sky();const im=new Image();im.src='data:image/png;base64,'+D.atlas;await im.decode();
+ dc.drawImage(im,0,0);tex=dc.getImageData(0,0,sw,sw).data;
+ ready=true;draw(120);window.moonReady=true
+}
+init().catch(()=>{$('info').value='月面数据读取失败，请重新生成完整页面。'});
+</script></html>

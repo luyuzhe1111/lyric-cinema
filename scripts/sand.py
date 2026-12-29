@@ -3,7 +3,7 @@ import cv2
 import numpy as np
 
 
-def relief(alpha, seed=1925, depth=1.0):
+def relief(alpha, seed=1925, depth=1.0, wet=None):
     rng = np.random.default_rng(seed)
     h,w = alpha.shape
     def noise(size):
@@ -22,6 +22,9 @@ def relief(alpha, seed=1925, depth=1.0):
     z = -5.4*wall*(.97+.06*noise(9)) + 1.85*ridge*np.clip(1+.32*noise(4)+.38*grain,.1,2.4)
     z += .23*grain*wall
     z = blur(z,.78)*depth
+    if wet is not None:
+        from sand_light import wet_gain
+        return wet_gain(z, sd<12, **wet), z
     dy, dx = np.gradient(z)
     sun = .46*dx+.89*dy
     # Low sun from upper left. Trace toward it for self-shadow on the near wall.

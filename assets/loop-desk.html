@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>潮水又来 · 首尾审片</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11272b;color:#f4ead9;font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif}
+main{max-width:1170px;margin:auto;padding:30px}header,.row,.line{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header,.line{justify-content:space-between}header{margin-bottom:25px}h1{font:normal 35px "STSong","SimSun",serif;margin:0;letter-spacing:.08em}
+#table{display:grid;grid-template-columns:1fr 1fr 1.85fr;gap:20px}
+small,.dim{color:#b1ccc8;font-size:14px}
+canvas{display:block;width:100%;border-radius:7px;margin:10px 0;background:#102226}
+button{border:1px solid #477075;background:#203c40;color:inherit;border-radius:8px;padding:7px 13px;cursor:pointer;font:inherit}
+button[aria-pressed=true],#play{background:#f3ca9a;color:#18282a;border-color:#f3ca9a}
+button:hover{border-color:#f3ca9a}button:disabled{opacity:.4}input{accent-color:#f4cb98}
+.row{margin:12px 0}#time{font:24px system-ui;color:#f4cb98;font-variant-numeric:tabular-nums}
+#seek{width:100%}article{padding:12px 0;border-bottom:1px solid #335358}
+.note{color:#efcd9f}p{margin:6px 0}#info{min-height:1.7em}
+#a{color:#b9d8d1}#b{color:#f3ca9a}
+@media(max-width:880px){main{max-width:620px;padding:15px}#table{grid-template-columns:1fr 1fr;gap:12px}aside{grid-column:1/-1}header{margin-bottom:12px}h1{font-size:28px}button{padding:5px 11px}}
+</style></head><body>
+<main><header><h1>潮水又来</h1><div class="dim">把片尾和片头排在一起　/　同一时刻，只听一边</div></header>
+<div id="table">
+<section><div class="line"><span id="a">A　直接重播</span><small id="ia"></small></div>
+<canvas id="pa" width="243" height="432"></canvas><button id="soundA" aria-pressed="false">听 A</button></section>
+<section><div class="line"><span id="b">B　海浪跨接</span><small id="ib"></small></div>
+<canvas id="pb" width="243" height="432"></canvas><button id="soundB" aria-pressed="true">听 B</button></section>
+<aside>
+<div class="line"><span id="time">准备中</span><small id="side">第 0 帧为重播起点</small></div>
+<canvas id="wave" width="850" height="262" aria-label="两条声音波形，中央竖线为重播点"></canvas>
+<div class="line dim"><span>片尾</span><span>中央白线为重播点</span><span>片头</span></div>
+<input id="seek" type="range" min="0" max="127" value="63" aria-label="接缝前后帧">
+<div class="row"><button id="play">播放</button><button id="back">−1</button><button id="next">+1</button><button id="end">末帧</button><button id="start">首帧</button></div>
+<div class="row"><button id="short">只看前后半秒</button><button id="all">完整接缝</button><label><input id="silent" type="checkbox"> 静音</label></div>
+<div id="info" class="note" role="status">正在读取本地预览…</div>
+<article id="qa"></article><article id="qb"></article>
+<p class="dim">画面倍率比较接缝与附近帧的亮度变化。声音数值比较重播前后各 100 毫秒的电平。低倍率仍要看浪头方向。</p>
+</aside></div>
+<p class="dim">逐帧图为压缩预览。每次播放跨过一次重播点后停下，可点击再次播放。音频取自成片解码结果。播放器重载造成的停顿需要在发布设备上另查。</p>
+</main>
+<script>
+'use strict';
+const data=__STUDIO_DATA__;
+const $=id=>document.getElementById(id),N=data[0].pics.length,M=N/2,rate=24000/1001;
+const pics=[[],[]],audio=[],controls=[...document.querySelectorAll('input,button')];
+let ctx,source=null,gain=null,playing=false,i=M-1,side=1,begin=0,limit=N,stamp=0,offset=0,token=0;
+const colors=['#a4d5ce','#f3ca9a'];
+function graph(){
+ const g=$('wave').getContext('2d'),w=850;g.clearRect(0,0,w,262);
+ for(let k=0;k<2;k++){
+  const center=65+k*132,buf=audio[k],dz=buf.length/2/w;
+  g.fillStyle=colors[k];g.globalAlpha=side===k?1:.55;
+  for(let x=0;x<w;x++){
+   let peak=0;
+   for(let s=2*Math.floor(x*dz);s<2*Math.floor((x+1)*dz);s++)peak=Math.max(peak,Math.abs(buf[s]));
+   const h=Math.min(59,peak/32768*550);
+   g.fillRect(x,center-h,1,Math.max(1,h*2))
+  }
+  g.globalAlpha=1;g.font='23px system-ui';g.fillText(k?'B':'A',12,24+132*k)
+ }
+ g.fillStyle='#ffffff';g.fillRect(w/2-1,0,2,262);
+ g.fillStyle='#102226a0';g.fillRect(0,0,w*begin/N,262);g.fillRect(w*limit/N,0,w*(1-limit/N),262);
+ g.fillStyle='#f69368';g.fillRect((i+.5)/N*w-2,0,4,262)
+}
+function show(n){
+ i=Math.max(begin,Math.min(limit-1,n));$('seek').value=i;
+ for(let k=0;k<2;k++){
+  const id=k?'b':'a';
+  $('p'+id).getContext('2d').drawImage(pics[k][i],0,0);
+  $('i'+id).textContent='N'+(i<M?data[k].info.frames+i-M:i-M)
+ }
+ $('time').textContent=(i<M?'片尾  ':'片头  ')+(i-M>0?'+':'')+(i-M)+' 帧';
+ $('side').textContent=((i-M)/rate).toFixed(3)+' 秒';
+ graph()
+}
+function pause(){
+ token++;playing=false;
+ if(source){source.onended=null;source.stop();source.disconnect();source=null}
+ if(gain){gain.disconnect();gain=null}
+ $('play').textContent='播放'
+}
+function jump(n){pause();show(n)}
+function span(short){
+ begin=short?M-12:0;limit=N-begin;
+ $('seek').min=begin;$('seek').max=limit-1;
+ $('short').setAttribute('aria-pressed',short);$('all').setAttribute('aria-pressed',!short);
+ jump(begin)
+}
+function choose(k){
+ const resume=playing;
+ if(resume)pause();
+ side=k;$('soundA').setAttribute('aria-pressed',k===0);$('soundB').setAttribute('aria-pressed',k===1);
+ $('info').textContent=$('silent').checked?'静音审片':'已选 '+(k?'B 侧':'A 侧')+' 声音';
+ graph();if(resume)play()
+}
+function silentPreview(){
+ pause();playing=true;$('play').textContent='暂停';
+ $('info').textContent='音频设备未启动，已切换静音预览。有声对照请打开 join.mp4。';
+ const id=token,t=performance.now(),first=i===limit-1?begin:i;
+ function step(now){
+  if(id!==token||!playing)return;
+  const k=first+Math.floor((now-t)*rate/1000);
+  if(k>=limit){pause();show(limit-1);return}
+  if(k!==i)show(k);requestAnimationFrame(step)
+ }
+ step(t)
+}
+async function play(){
+ if(playing){pause();return}
+ const id=++token;
+ try{
+  ctx=ctx||new AudioContext();
+  await Promise.race([ctx.resume(),new Promise(resolve=>setTimeout(resolve,650))]);
+  if(id!==token)return;
+  if(ctx.state!=='running'){silentPreview();return}
+  const raw=audio[side],buffer=ctx.createBuffer(2,raw.length/2,48000);
+  for(let k=0;k<2;k++){
+   const dst=buffer.getChannelData(k);
+   for(let s=0;s<dst.length;s++)dst[s]=raw[2*s+k]/32768
+  }
+  source=ctx.createBufferSource();source.buffer=buffer;
+  gain=ctx.createGain();source.connect(gain);gain.connect(ctx.destination);
+  offset=i>=limit-1?begin:i;
+  stamp=ctx.currentTime+.025;
+  const len=(limit-offset)/rate;
+  const vol=$('silent').checked?0:1;
+  gain.gain.setValueAtTime(0,stamp);gain.gain.linearRampToValueAtTime(vol,stamp+.005);
+  gain.gain.setValueAtTime(vol,stamp+len-.005);gain.gain.linearRampToValueAtTime(0,stamp+len);
+  source.start(stamp,offset/rate,len);playing=true;$('play').textContent='暂停';
+  let last=ctx.currentTime,at=performance.now();
+  const tick=()=>{
+   if(!playing||id!==token)return;
+   if(last!==ctx.currentTime){last=ctx.currentTime;at=performance.now()}
+   else if(performance.now()-at>550){silentPreview();return}
+   const k=offset+Math.max(0,Math.floor((ctx.currentTime-stamp)*rate));
+   if(k>=limit){pause();show(limit-1);return}
+   if(k!==i)show(k);requestAnimationFrame(tick)
+  };tick()
+ }catch(e){if(id===token)silentPreview()}
+}
+$('play').onclick=play;$('seek').oninput=e=>jump(+e.target.value);
+$('back').onclick=()=>jump(i-1);$('next').onclick=()=>jump(i+1);
+$('start').onclick=()=>jump(M);$('end').onclick=()=>jump(M-1);
+$('short').onclick=()=>span(true);$('all').onclick=()=>span(false);
+$('soundA').onclick=()=>choose(0);$('soundB').onclick=()=>choose(1);
+$('silent').onchange=()=>choose(side);
+async function openPage(){
+ controls.forEach(el=>el.disabled=true);
+ const loads=[];
+ for(let k=0;k<2;k++){
+  const obj=data[k],meta=obj.info;
+  for(const v of obj.pics){
+   const im=new Image();
+   loads.push(new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=reject}));
+   im.src='data:image/jpeg;base64,'+v;pics[k].push(im)
+  }
+  const raw=Uint8Array.from(atob(obj.audio),c=>c.charCodeAt(0));
+  audio.push(new Int16Array(raw.buffer));
+  $(k?'qb':'qa').textContent=(k?'B':'A')+'　画面 '+meta.video.ratio.toFixed(2)+' 倍　　声音 '+meta.audio.last100_dbfs.toFixed(1)+' → '+meta.audio.first100_dbfs.toFixed(1)+' dBFS'
+ }
+ await Promise.all(loads);controls.forEach(el=>el.disabled=false);
+ span(false);choose(1);show(0)
+}
+openPage().catch(()=>$('info').textContent='读取失败，请检查文件是否完整。');
+</script></body></html>

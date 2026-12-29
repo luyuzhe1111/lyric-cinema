@@ -73,6 +73,10 @@ def compare(file, ref, plan, pts_delta):
     centers = {bound(0), bound(n // 4), bound(n // 2), bound(3 * n // 4), bound(n)}
     for hit in plan.get("impacts", []):
         centers.add(bound(round(hit["resolve_offset"] * rate / plan["fps"])))
+    for cut in plan.get("cuts", []):
+        if type(cut) is not int or not 0 < cut < plan["frames"]:
+            raise ValueError("Expected integer cut positions inside the timeline")
+        centers.add(bound(round(cut * rate / plan["fps"])))
     rows = []
     for mid in sorted(centers):
         i = mid - half
@@ -113,8 +117,12 @@ def check(args):
         raise ValueError("Supply existing local files")
     plan = json.loads(args.timeline.read_text(encoding="utf-8-sig"))
     fps, frames = plan["fps"], plan["frames"]
-    if type(fps) is not int or type(frames) is not int or min(fps, frames) <= 0:
-        raise ValueError("Use the integer-fps timeline.json compiled by cues.py")
+    if isinstance(fps, str) and re.fullmatch(r"[1-9][0-9]*/[1-9][0-9]*",fps):
+        fps = plan["fps"] = float(Fraction(fps))
+    elif type(fps) is not int:
+        raise ValueError("Use integer fps or a positive rational string like 24000/1001")
+    if type(frames) is not int or min(fps, frames) <= 0:
+        raise ValueError("Use a positive integer frame count and positive rate")
     videos, audios = probe(args.video.resolve())
     errors, notes = [], []
     def fields(s):
@@ -173,8 +181,8 @@ def check(args):
                 errors.append("First audio payload differs from source")
             if not args.reference:
                 notes.append("Payload check excludes timestamps. Add --reference for waveform sync.")
-        elif a.get("channels") != 2 or number(a, "sample_rate") != 48000:
-            notes.append("Check target layout or rate, expected stereo 48 kHz for this exercise")
+        elif a.get("channels") != getattr(args,"channels",2) or number(a, "sample_rate") != 48000:
+            notes.append(f"Check target layout or rate, expected {getattr(args,'channels',2)} channel(s) at 48 kHz")
         if videos:
             starts = [number(s, "start_time") for s in (a, videos[0])]
             if None not in starts:
@@ -217,6 +225,7 @@ def main():
     cli.add_argument("video", type=Path)
     cli.add_argument("timeline", type=Path)
     cli.add_argument("output", type=Path)
+    cli.add_argument("--channels", type=int, choices=(1, 2), default=2, help="Expected 48 kHz mix channel count without --source-audio")
     cli.add_argument("--reference", type=Path, help="Optional exact pre-encode PCM WAV mix, requires NumPy")
     cli.add_argument("--source-audio", type=Path, help="Require an exact copy of the first encoded audio stream from this file")
     try:

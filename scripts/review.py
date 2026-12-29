@@ -3,6 +3,7 @@ import argparse
 import csv
 import json
 import math
+import re
 from fractions import Fraction
 from pathlib import Path
 
@@ -59,8 +60,6 @@ def review(opts):
     cuts = sorted(set(opts.cuts or []))
     if any(t < 0 for t in cuts):
         raise ValueError("Cuts are zero-based, non-negative indices")
-    if opts.radius is not None and not cuts:
-        raise ValueError("--radius requires --cuts")
     radius = 2 if opts.radius is None else opts.radius
     if not 0 <= radius <= 24:
         raise ValueError("Choose a cut radius from 0 to 24 frames")
@@ -74,8 +73,18 @@ def review(opts):
         picks = sorted(set(opts.frames))
     if opts.timeline:
         plan = json.loads(opts.timeline.read_text(encoding="utf-8-sig"))
+        if isinstance(plan["fps"], str):
+            if not re.fullmatch(r"[1-9][0-9]*/[1-9][0-9]*",plan["fps"]):
+                raise ValueError("Use a positive rational rate like 24000/1001")
+            plan["fps"] = float(Fraction(plan["fps"]))
         picks = sorted(set(picks).union(targets(plan)))
+        extra = plan.get("cuts", [])
+        if any(type(i) is not int or not 0 < i < plan["frames"] for i in extra):
+            raise ValueError("Expected integer cut positions inside the timeline")
+        cuts = sorted(set(cuts).union(extra))
         impacts = {d["resolve_offset"] for d in plan.get("impacts", [])}
+    if opts.radius is not None and not cuts:
+        raise ValueError("--radius requires --cuts or timeline cuts")
     cap = cv2.VideoCapture(str(opts.video))
     try:
         if not cap.isOpened():

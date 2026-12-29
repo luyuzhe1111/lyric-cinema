@@ -1,0 +1,56 @@
+{
+  "width": 1280,
+  "height": 720,
+  "frames": 288,
+  "fps": 24,
+  "shots": [
+    {
+      "id": "3572",
+      "start": 0,
+      "first": 62,
+      "count": 72,
+      "page": "https://mixkit.co/free-stock-video/tamping-coffee-for-a-coffee-maker-3572/",
+      "sha256": "19e755dffb36caa47c30e6c221b4349b8b4717dd4106dac3ca02ecb267bd071c"
+    },
+    {
+      "id": "3578",
+      "start": 72,
+      "first": 199,
+      "count": 48,
+      "page": "https://mixkit.co/free-stock-video/coffee-maker-making-coffee-3578/",
+      "sha256": "4931c9514f470012e0d54f413ac8194d1476344000f928b6c6d3ccd971054a5b"
+    },
+    {
+      "id": "3576",
+      "start": 120,
+      "first": 127,
+      "count": 36,
+      "page": "https://mixkit.co/free-stock-video/frothing-milk-seen-in-detail-3576/",
+      "sha256": "845b1088ad20b8dc6f4deda63072fb735954ae1cd5db1943f7d8e8d1230cc2e9"
+    },
+    {
+      "id": "810",
+      "start": 156,
+      "first": 710,
+      "count": 60,
+      "page": "https://mixkit.co/free-stock-video/latte-art-810/",
+      "sha256": "da04155d66bb59158d63c83bb4e27591b65b0da40c635914a67eafd8cc3f7062"
+    },
+    {
+      "id": "818",
+      "start": 216,
+      "first": 129,
+      "count": 72,
+      "page": "https://mixkit.co/free-stock-video/coffee-in-green-mug-818/",
+      "sha256": "7e89890b99af3ce1d9fac49064d6754ddbc636b71c2be78e6d4c18f835b5ba58"
+    }
+  ],
+  "cuts": [
+    72,
+    120,
+    156,
+    216
+  ],
+  "impacts": [],
+  "cues": []
+}
