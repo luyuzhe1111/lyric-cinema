@@ -1,0 +1,226 @@
+{
+  "title": "回光",
+  "width": 720,
+  "height": 1280,
+  "frames": 432,
+  "fps": 24,
+  "sources": {
+    "3638": {
+      "page": "https://mixkit.co/free-stock-video/feet-of-a-ballet-dancer-3638/",
+      "full_frames": 261,
+      "sha256": "fd1777e7e93c877979aa38181afd51e38eb4780edf24643c2a042674e61f2880",
+      "curve": [
+        [
+          0,
+          5
+        ],
+        [
+          21,
+          10
+        ],
+        [
+          34,
+          23
+        ],
+        [
+          50,
+          77
+        ],
+        [
+          72,
+          149
+        ],
+        [
+          90,
+          193
+        ],
+        [
+          154,
+          235
+        ],
+        [
+          255,
+          250
+        ]
+      ]
+    },
+    "3636": {
+      "page": "https://mixkit.co/free-stock-video/ballet-dancer-in-the-dark-3636/",
+      "full_frames": 249,
+      "sha256": "c2348777eeb429be67cb7eae0bd3d84d1b461b67e5bb199190b623e54073e5a4",
+      "curve": [
+        [
+          0,
+          7
+        ],
+        [
+          48,
+          11
+        ],
+        [
+          52,
+          16
+        ],
+        [
+          60,
+          44
+        ],
+        [
+          74,
+          82
+        ],
+        [
+          99,
+          133
+        ],
+        [
+          140,
+          178
+        ],
+        [
+          210,
+          234
+        ],
+        [
+          255,
+          250
+        ]
+      ]
+    },
+    "3642": {
+      "page": "https://mixkit.co/free-stock-video/silhouette-of-a-woman-dancing-ballet-3642/",
+      "full_frames": 355,
+      "sha256": "dd869ff97f1f5f01c5fc8a4e5ca04dbd3098f07896b0fc078489de636aaea5c5",
+      "curve": [
+        [
+          0,
+          7
+        ],
+        [
+          55,
+          11
+        ],
+        [
+          60,
+          16
+        ],
+        [
+          68,
+          44
+        ],
+        [
+          82,
+          82
+        ],
+        [
+          108,
+          133
+        ],
+        [
+          153,
+          181
+        ],
+        [
+          215,
+          234
+        ],
+        [
+          255,
+          250
+        ]
+      ]
+    },
+    "3645": {
+      "page": "https://mixkit.co/free-stock-video/shadow-on-the-floor-of-a-ballet-dancer-3645/",
+      "full_frames": 395,
+      "sha256": "761b60cd8a713da393eee547594afa154ca7a0511b19d74fe7822fb5d883ceaa",
+      "curve": [
+        [
+          0,
+          7
+        ],
+        [
+          50,
+          13
+        ],
+        [
+          57,
+          19
+        ],
+        [
+          75,
+          45
+        ],
+        [
+          110,
+          99
+        ],
+        [
+          147,
+          146
+        ],
+        [
+          216,
+          226
+        ],
+        [
+          255,
+          250
+        ]
+      ]
+    }
+  },
+  "shots": [
+    {
+      "src": "3638",
+      "n": 0,
+      "f": 0,
+      "count": 80,
+      "action": "脚尖交叉，提踵转向"
+    },
+    {
+      "src": "3636",
+      "n": 80,
+      "f": 55,
+      "count": 120,
+      "action": "抬腕、到顶、下落"
+    },
+    {
+      "src": "3642",
+      "n": 200,
+      "f": 200,
+      "count": 80,
+      "action": "亮斑从颈侧露出，头转向左"
+    },
+    {
+      "src": "3638",
+      "n": 280,
+      "f": 197,
+      "count": 56,
+      "action": "足尖交错，脚跟下沉"
+    },
+    {
+      "src": "3645",
+      "n": 336,
+      "f": 299,
+      "count": 96,
+      "action": "脚步与影子退出画面"
+    }
+  ],
+  "move": {
+    "begin": 152,
+    "end": 199,
+    "scale": 1.3,
+    "x": 17,
+    "y": 175
+  },
+  "title_fade": [
+    382,
+    401
+  ],
+  "impact_frames": [
+    324,
+    356,
+    371
+  ]
+}

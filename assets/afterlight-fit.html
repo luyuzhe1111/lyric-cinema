@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; media-src 'none'; object-src 'none'; img-src data: blob:; style-src 'unsafe-inline'">
+<title>回光 · 两点构图对齐</title>
+<style>
+:root{--ink:#f9f0ea;--muted:#c6b8c0;--peach:#ffad94;--pink:#efcade;--line:#4a3c47;--panel:#28212a;--serif:"Songti SC","Noto Serif SC","SimSun",serif;--mono:Consolas,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(100% 70% at 30% 0,#33253266,transparent),#17141a;color:var(--ink);font:14px/1.6 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+main{--w:clamp(210px,calc((100svh - 305px)*.5625),342px);width:min(calc(var(--w)*3 + 449px),100%);margin:auto;padding:0 26px 20px}
+.header,.brand,.tools,.pair,.buttons,.picker,.row,figcaption,.params,.values,footer,button,.check{display:flex;align-items:center}
+.header,.tools,.row,figcaption,.params,footer{justify-content:space-between}
+.header{border-bottom:1px solid var(--line);padding:15px 0}
+.brand,.buttons,.tools{gap:15px}
+.emblem{width:43px;height:43px;color:var(--peach)}
+h1,p,figure{margin:0}
+h1{font:600 33px/1 var(--serif);letter-spacing:.13em}
+.subtitle{border-left:1px solid #695563;padding-left:16px;letter-spacing:.09em}
+.muted,.note,footer,.coords{color:var(--muted)}
+button,input{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{justify-content:center;white-space:nowrap;gap:8px;min-height:38px;padding:0 13px;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+button:disabled{opacity:.45;cursor:default}
+button:enabled:hover{border-color:var(--peach)}
+:focus-visible{outline:2px solid var(--peach);outline-offset:3px}
+.pair,.buttons,.picker{gap:8px}
+.tools{padding:14px 0 12px}
+.picker{flex-wrap:wrap}
+#head[aria-pressed=true]{background:#402e40;color:var(--pink);border-color:#af839d}
+#spot[aria-pressed=true]{background:#472d2f;color:var(--peach);border-color:#b77565}
+.round,.diamond{display:inline-block;width:11px;height:11px;margin-right:7px;border:2px solid var(--pink);border-radius:50%}
+.diamond{border-color:var(--peach);border-radius:0;transform:rotate(45deg)}
+.picker i{margin:0}
+.check{gap:7px;white-space:nowrap;color:var(--muted)}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--peach);margin:0}
+.workspace{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(300px,350px);gap:16px;align-items:start}
+figure{min-width:0}
+figcaption{gap:4px;min-height:42px;white-space:nowrap}
+figcaption button{min-height:30px;font-size:13px;padding:0 10px}
+.caption{font-size:16px}
+.caption i{font:italic 20px/1 Georgia,serif;color:var(--peach);margin-right:8px}
+.canvasbox{width:100%;display:flex;justify-content:center;align-items:center;background:#0e0c10;border-radius:4px;overflow:hidden}
+canvas{display:block;width:100%;height:auto;max-height:75svh;object-fit:contain}
+canvas[data-edit]{cursor:crosshair;touch-action:manipulation}
+canvas[data-edit]:focus-visible{outline-offset:-2px}
+.coords{margin-top:8px;font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+.coords span{display:block}
+.coords .native{font-family:var(--mono);letter-spacing:.02em}
+#ghostText{font-size:13px;color:var(--muted)}
+aside{align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:16px;margin-left:7px}
+.slider{margin-bottom:10px}
+.slider:last-child{margin:0}
+.row{gap:5px}
+output,.result,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+output{color:var(--peach);font-size:15px}
+input[type=range]{margin:0;padding:0;width:100%;display:block;height:26px;accent-color:var(--peach)}
+.readings{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
+.params{gap:8px}
+.results{display:flex;flex-direction:column;gap:7px;margin-top:11px}
+.result{color:var(--peach);font-size:19px;line-height:1.6}
+.num{font-size:15px}
+#limit{font-size:12px;margin-top:10px;color:var(--muted)}
+#limit.alert,#notice.alert{color:var(--peach)}
+#export{min-height:43px;flex:1;background:var(--peach);border-color:transparent;color:#241219}
+#export:enabled:hover{background:#ffc6b3}
+#reset{min-height:43px}
+.note{font-size:13px}
+#notice{padding:0 0 7px;color:var(--muted);font-size:13px}
+footer{border-top:1px solid var(--line);margin-top:15px;padding-top:10px;gap:5px 18px;font-size:12px;flex-wrap:wrap}
+main.wide{width:min(1370px,100%)}
+main.wide .workspace{grid-template-columns:repeat(3,minmax(0,1fr))}
+main.wide aside{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.1fr .86fr;align-items:center;margin:12px 0 0;gap:34px}
+@media(max-width:1040px){
+ main{max-width:930px;padding:0 20px 20px}
+ .workspace{grid-template-columns:repeat(3,minmax(0,1fr))}
+ aside,main.wide aside{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:14px 28px;margin:5px 0 0}
+ .actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
+ .controls .slider{margin-bottom:5px}
+}
+@media(max-width:740px){
+ main,main.wide{max-width:585px;padding:0 15px 20px}
+ .header{padding:13px 0}
+ .brand{gap:10px}
+ .emblem{width:35px;height:35px}
+ h1{font-size:26px}
+ .subtitle{padding-left:10px;font-size:13px;letter-spacing:.05em}
+ .privacy{display:none}
+ .workspace,main.wide .workspace{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .tools{padding:12px 0;gap:5px}
+ .tools button{padding:0 9px;font-size:13px;gap:6px}
+ .picker{gap:5px}
+ .check{font-size:13px;gap:5px}
+ .check input{width:14px;height:14px}
+ .caption{font-size:14px}
+ .caption i{font-size:17px;margin-right:4px}
+ figcaption{min-height:40px}
+ figcaption button{min-height:28px;padding:0 7px;font-size:12px}
+ .coords{margin-top:5px;font-size:11px}
+ aside,main.wide aside{display:contents}
+ .controls{align-self:center;padding-top:24px}
+ .controls .slider{margin-bottom:9px}
+ .controls .row,.controls output{font-size:13px}
+ .readings,.actions{grid-column:1/-1}
+ .actions{display:block}
+ .results{margin-top:8px}
+ .result{font-size:18px}
+ #notice,.note{font-size:12px}
+ #ghostText{font-size:11px}
+ .actions .note{margin-top:7px}
+}
+@media(max-width:388px){
+ main,main.wide{padding:0 9px 15px}
+ .workspace,main.wide .workspace{gap:9px}
+ .tools button{padding:0 6px;gap:4px;font-size:12px}
+ .picker i{width:9px;height:9px}
+ .check{font-size:11px;gap:4px}
+ .controls .row,.controls output{font-size:12px}
+ .controls input[type=range]{height:24px}
+ .caption i{display:none}
+ .result{font-size:16px}
+}
+</style>
+</head>
+<body>
+<main id="app">
+ <div class="header">
+  <div class="brand">
+   <svg viewBox="0 0 48 48" class="emblem" aria-hidden="true">
+    <g stroke="currentColor" stroke-width="1.5" fill="none">
+     <path d="M33 6A19.5 19.5 0 1 0 42 28M29 11A14.5 14.5 0 1 0 36 30M24 15A9 9 0 1 0 31 30"/>
+    </g>
+    <path fill="currentColor" d="M36 4C37 14 38 15 47 16C38 17 37 18 36 28C35 18 34 17 25 16C34 15 35 14 36 4Z"/>
+   </svg>
+   <h1>回光</h1><span class="subtitle">两点构图对齐</span>
+  </div>
+  <span class="note privacy">仅在本地处理图片</span>
+ </div>
+ <div class="tools">
+  <div class="picker" role="group" aria-label="选取参照点">
+   <button id="head" aria-pressed="true"><i class="round"></i>头部参照点</button>
+   <button id="spot" aria-pressed="false"><i class="diamond"></i>亮区重心</button>
+  </div>
+  <label class="check"><input id="guides" type="checkbox" checked>显示标记</label>
+ </div>
+ <div id="notice" role="status" aria-live="polite">正在载入示例</div>
+ <div class="workspace">
+  <figure>
+   <figcaption>
+    <span class="caption"><i>Ⅰ</i>切前原图</span>
+    <button id="openLeft" aria-label="更换切前原图">换图</button>
+   </figcaption>
+   <input hidden id="fileLeft" type="file" accept="image/png,image/jpeg,image/webp">
+   <div class="canvasbox">
+    <canvas id="left" data-edit tabindex="0" width="720" height="1280" aria-label="切前原图，点击设置参照点，方向键微调"></canvas>
+   </div>
+   <div class="coords" id="infoLeft"></div>
+  </figure>
+  <figure>
+   <figcaption>
+    <span class="caption"><i>Ⅱ</i>切入原图</span>
+    <button id="openRight" aria-label="更换切入原图">换图</button>
+   </figcaption>
+   <input hidden id="fileRight" type="file" accept="image/png,image/jpeg,image/webp">
+   <div class="canvasbox">
+    <canvas id="right" data-edit tabindex="0" width="720" height="1280" aria-label="切入原图，点击设置参照点，方向键微调"></canvas>
+   </div>
+   <div class="coords" id="infoRight"></div>
+  </figure>
+  <figure>
+   <figcaption><span class="caption">叠影预览</span><span id="ghostText"></span></figcaption>
+   <div class="canvasbox"><canvas id="preview" width="720" height="1280" aria-label="切前图经裁切后叠加切入原图"></canvas></div>
+   <p class="coords" id="legend">实线为裁后位置，虚线为目标。</p>
+  </figure>
+  <aside>
+   <div class="controls">
+    <div class="slider">
+     <div class="row"><label for="scale">放大倍率</label><output for="scale" id="scaleOut"></output></div>
+     <input type="range" min="1" max="1.6" step="0.01" value="1.3" id="scale">
+    </div>
+    <div class="slider">
+     <div class="row"><label for="weight">头部权重</label><output for="weight" id="weightOut"></output></div>
+     <input type="range" min="0" max="1" step="0.01" value="0.5" id="weight">
+    </div>
+    <div class="slider">
+     <div class="row"><label for="opacity">切入图占比</label><output for="opacity" id="opacityOut"></output></div>
+     <input type="range" min="0" max="1" step="0.01" value="0.4" id="opacity">
+    </div>
+   </div>
+   <div class="readings">
+    <div class="params">
+     <div><span class="note">左上角 X</span><div class="result" id="x">—</div></div>
+     <div><span class="note">左上角 Y</span><div class="result" id="y">—</div></div>
+     <div><span class="note">裁切尺寸</span><div class="result" id="size">—</div></div>
+    </div>
+    <div class="results">
+     <div class="row"><span><i class="round"></i>头部参照点偏差</span><span id="headError" class="num">—</span></div>
+     <div class="row"><span><i class="diamond"></i>亮区重心偏差</span><span id="spotError" class="num">—</span></div>
+    </div>
+    <p id="limit"></p>
+   </div>
+   <div class="actions">
+    <div class="buttons">
+     <button id="reset">恢复示例</button>
+     <button id="export" disabled>导出 JSON</button>
+    </div>
+    <p class="note">两图宽高比须相同，坐标和偏差均以切前图像素计。预览只移动和放大切前图。导出包含取点及参数，图片保留在本机。</p>
+   </div>
+  </aside>
+ </div>
+ <footer><span>可换成自己的 JPG、PNG 或 WebP，选择两处容易辨认的对应细节。</span><span>点击原图选点　·　方向键微调 1 px　·　按住 Shift 微调 10 px</span></footer>
+</main>
+<script>
+'use strict';
+const DATA=__STUDIO_DATA__;
+window.fitReady=false;
+window.fitResult=null;
+const $=id=>document.getElementById(id);
+const keys=['head','spot'];
+const sides=['left','right'];
+const labels={head:'头部参照点',spot:'亮区重心',left:'切前',right:'切入'};
+const clamp=(a,upper)=>Math.min(upper,Math.max(0,a));
+const pct=v=>Math.round(100*v)+'%';
+const valid=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite);
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+let left,right,example,active='head',message='';
+const pending={left:0,right:0};
+const busy=new Set();
+function decode(src){
+ return new Promise((resolve,reject)=>{
+  const img=new Image();
+  img.onload=()=>resolve(img);
+  img.onerror=()=>reject(new Error('无法解码图片，请改用 JPG、PNG 或 WebP。'));
+  img.src=src;
+ });
+}
+function record(image,marks,name){
+ const w=image.naturalWidth,h=image.naturalHeight;
+ const get=k=>valid(marks[k])?[...marks[k]]:null;
+ return {image,w,h,name,head:get('head'),spot:get('spot')};
+}
+function adapt(p,src,W,H){
+ if(!valid(p))return null;
+ return [(p[0]+.5)*W/src.w-.5,(p[1]+.5)*H/src.h-.5];
+}
+function calculate(scale,weight){
+ const W=left.w,H=left.h;
+ const L={},R={},projected={},residuals={};
+ for(const k of keys){
+  L[k]=adapt(left[k],left,W,H);R[k]=adapt(right[k],right,W,H);
+  if(!L[k]||!R[k])return null;
+ }
+ const aim=(k,j)=>L[k][j]+.5-(R[k][j]+.5)/scale;
+ const wanted=[0,1].map(j=>weight*aim('head',j)+(1-weight)*aim('spot',j));
+ const cw=W/scale,ch=H/scale;
+ const offset=[clamp(wanted[0],W-cw),clamp(wanted[1],H-ch)];
+ const edges=['X','Y'].filter((key,i)=>Math.abs(wanted[i]-offset[i])>1e-8);
+ for(const k of keys){
+  projected[k]=L[k].map((v,i)=>scale*(v+.5-offset[i])-.5);
+  residuals[k]=dist(projected[k],R[k]);
+ }
+ return {
+  width:W,height:H,scale,weight,x:offset[0],y:offset[1],cropWidth:cw,cropHeight:ch,
+  desired:wanted,clamped:edges.length>0,clampedAxes:edges,
+  left:L,right:R,projected,residuals,
+  sourceSizes:{left:[W,H],right:[right.w,right.h]},
+  coordinateSpace:'left raster, pixel centers are zero-based, crop origin uses pixel edges'
+ };
+}
+function drawMark(g,p,k,ghost=false){
+ if(!valid(p))return;
+ const r=Math.max(.3,Math.min(g.canvas.width,g.canvas.height)*.026);
+ const size=ghost?r*1.38:r;
+ g.save();
+ g.translate(p[0],p[1]);
+ g.beginPath();
+ if(k==='head')g.arc(0,0,size,0,2*Math.PI);
+ else{g.moveTo(0,-size);g.lineTo(size,0);g.lineTo(0,size);g.lineTo(-size,0);g.closePath()}
+ if(ghost)g.setLineDash([r*.44,r*.3]);
+ g.strokeStyle='#100c12e6';g.lineWidth=r*.52;g.stroke();
+ g.strokeStyle=k==='head'?'#efcade':'#ffad94';g.lineWidth=r*.26;g.stroke();
+ if(!ghost){
+  g.beginPath();g.arc(0,0,.21*r,0,Math.PI*2);
+  g.fillStyle=g.strokeStyle;g.fill();
+ }
+ g.restore();
+}
+function makeCanvas(id,src){
+ const c=$(id),factor=Math.min(1,2048/Math.max(src.w,src.h));
+ const w=Math.max(1,Math.round(src.w*factor)),h=Math.max(1,Math.round(src.h*factor));
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+ const g=c.getContext('2d');
+ g.imageSmoothingQuality='high';
+ g.clearRect(0,0,w,h);
+ return g;
+}
+function drawSource(id,src,result){
+ const g=makeCanvas(id,src);
+ const {width:w,height:h}=g.canvas;
+ g.drawImage(src.image,0,0,w,h);
+ if(!$('guides').checked)return;
+ if(id==='left'&&result){
+  const x=result.x*w/src.w,y=result.y*h/src.h;
+  g.save();g.strokeStyle='#ffcfbcce';g.lineWidth=Math.min(w,h)*.004;
+  g.strokeRect(x,y,w/result.scale,h/result.scale);g.restore();
+ }
+ for(const k of keys){
+  const p=src[k];
+  if(valid(p))drawMark(g,[(p[0]+.5)*w/src.w,(p[1]+.5)*h/src.h],k);
+ }
+}
+function renderPreview(result,alpha){
+ const g=makeCanvas('preview',left);
+ const {width:w,height:h}=g.canvas;
+ $('ghostText').textContent=result?'切入 '+pct(alpha):'待对齐';
+ $('legend').textContent=!result?'请先完成两图配对。':$('guides').checked?
+  '实线为裁后位置，虚线为目标。':'拖动切入图占比，来回对照。';
+ if(!result)return;
+ g.drawImage(left.image,result.x,result.y,result.cropWidth,result.cropHeight,0,0,w,h);
+ g.save();g.globalAlpha=alpha;g.drawImage(right.image,0,0,w,h);g.restore();
+ if($('guides').checked){
+  const pos=p=>[(p[0]+.5)*w/left.w,(p[1]+.5)*h/left.h];
+  for(const k of keys){
+   drawMark(g,pos(result.right[k]),k,true);
+   drawMark(g,pos(result.projected[k]),k);
+  }
+ }
+}
+function caption(id,src,match){
+ const info=$(id);
+ info.replaceChildren();
+ const size=document.createElement('span');
+ size.className='native';
+ size.textContent=src.name+' · '+src.w+' × '+src.h;
+ info.appendChild(size);
+ for(const k of keys){
+  const s=document.createElement('span');
+  const p=match?adapt(src[k],src,left.w,left.h):src[k];
+  s.textContent=(k==='head'?'○ ':'◇ ')+(valid(p)?p.map(v=>v.toFixed(1)).join('，'):'待选点');
+  info.appendChild(s);
+ }
+}
+function update(){
+ if(!left||!right)return;
+ const z=Number($('scale').value),weight=Number($('weight').value),alpha=Number($('opacity').value);
+ $('scaleOut').value=z.toFixed(2)+'×';
+ $('weightOut').value=pct(weight);
+ $('opacityOut').value=pct(alpha);
+ const match=left.w*right.h===right.w*left.h;
+ const result=match&&!busy.size?calculate(z,weight):null;
+ window.fitResult=result;
+ $('export').disabled=!result;
+ $('app').classList.toggle('wide',left.w/left.h>.88);
+ for(const k of keys)$(k).setAttribute('aria-pressed',String(active===k));
+ const msg=$('notice');
+ msg.classList.toggle('alert',!match||!!message);
+ if(busy.size)msg.textContent='正在读取本地图片…';
+ else if(message)msg.textContent=message;
+ else if(!match)msg.textContent='两图宽高比不同，请重新选择相同比例的图片。已暂停对齐和导出。';
+ else if(!result){
+  const missing=sides.flatMap(id=>keys.filter(k=>!valid((id==='left'?left:right)[k])).map(k=>labels[id]+'图的'+labels[k]));
+  msg.textContent='请设置'+missing.join('、')+'。先选上方点位，再点对应原图。';
+ }else{
+  msg.textContent='点击两幅原图可调整'+labels[active]+'。增大头部权重会优先对齐圆点。'+
+   (right.w!==left.w?'切入图已按切前图尺寸换算。':'');
+ }
+ drawSource('left',left,result);drawSource('right',right,result);
+ caption('infoLeft',left,match);caption('infoRight',right,match);
+ renderPreview(result,alpha);
+ for(const k of ['x','y'])$(k).textContent=result?result[k].toFixed(2):'—';
+ $('size').textContent=result?Math.round(result.cropWidth)+' × '+Math.round(result.cropHeight):'—';
+ for(const k of keys)$(k+'Error').textContent=result?result.residuals[k].toFixed(2)+' px':'—';
+ const limit=$('limit');
+ limit.classList.toggle('alert',!!result?.clamped);
+ if(!result)limit.textContent='两图各选两个点后可计算裁切位置。';
+ else if(result.clamped)limit.textContent=result.clampedAxes.join('、')+' 方向触及画面边界，已将裁切框移回图内。';
+ else limit.textContent='裁切范围在原图内。尺寸取整显示，导出保留小数。';
+}
+function reset(){
+ for(const id of sides)pending[id]++;
+ busy.clear();
+ left=record(example[0],DATA.left,'N199');
+ right=record(example[1],DATA.right,'N200');
+ active='head';message='';
+ for(const id of ['scale','weight','opacity'])$(id).value=$(id).defaultValue;
+ $('guides').checked=true;
+ for(const id of ['fileLeft','fileRight'])$(id).value='';
+ update();
+}
+async function replace(id,file){
+ if(!file)return;
+ const seq=++pending[id];
+ busy.add(id);message='';update();
+ let url;
+ try{
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('请选择 JPG、PNG 或 WebP 图片。');
+  url=URL.createObjectURL(file);
+  const img=await decode(url);
+  if(pending[id]!==seq)return;
+  const src=record(img,{},'本地');
+  if(id==='left')left=src;
+  else right=src;
+  active='head';$('guides').checked=true;
+ }catch(err){
+  if(pending[id]===seq)message=err.message;
+ }finally{
+  if(url)URL.revokeObjectURL(url);
+  if(pending[id]===seq){busy.delete(id);update()}
+ }
+}
+function place(id,x,y){
+ const src=id==='left'?left:right;
+ src[active]=[clamp(x,src.w-1),clamp(y,src.h-1)];
+ message='';$('guides').checked=true;
+ update();
+}
+function bindImage(id){
+ const suffix=id==='left'?'Left':'Right',input=$('file'+suffix);
+ $('open'+suffix).onclick=()=>input.click();
+ input.onchange=()=>{const file=input.files[0];input.value='';replace(id,file)};
+ const canvas=$(id);
+ canvas.onclick=e=>{
+  const src=id==='left'?left:right;
+  const b=canvas.getBoundingClientRect();
+  const fit=Math.min(b.width/canvas.width,b.height/canvas.height);
+  const w=fit*canvas.width,h=fit*canvas.height;
+  const x=(e.clientX-b.left-(b.width-w)/2)/w;
+  const y=(e.clientY-b.top-(b.height-h)/2)/h;
+  if(x<0||x>1||y<0||y>1)return;
+  place(id,x*src.w-.5,y*src.h-.5);
+ };
+ canvas.onkeydown=e=>{
+  const step={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowRight:[1,0],ArrowLeft:[-1,0]}[e.key];
+  if(!step)return;
+  e.preventDefault();
+  const src=id==='left'?left:right;
+  const p=src[active]||[(src.w-1)/2,(src.h-1)/2];
+  const amount=e.shiftKey?10:1;
+  place(id,p[0]+amount*step[0]*src.w/left.w,p[1]+amount*step[1]*src.h/left.h);
+ };
+}
+function save(){
+ if(!window.fitResult)return;
+ const blob=new Blob([JSON.stringify(window.fitResult,null,2)+'\n'],{type:'application/json'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;a.download='afterlight-fit.json';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function boot(){
+ example=await Promise.all(sides.map(id=>decode('data:image/jpeg;base64,'+DATA[id].jpg)));
+ for(const k of keys)$(k).onclick=()=>{active=k;message='';update()};
+ for(const id of sides)bindImage(id);
+ for(const id of ['scale','weight','opacity','guides'])$(id).oninput=update;
+ $('reset').onclick=reset;
+ $('export').onclick=save;
+ reset();
+ window.fitReady=true;
+}
+boot().catch(err=>{$('notice').textContent='示例载入失败。'+err.message});
+</script>
+</body>
+</html>

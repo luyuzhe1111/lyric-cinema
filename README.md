@@ -6,6 +6,7 @@
 
 | 想学什么 | 入口 | 实际能做什么 |
 |---|---|---|
+| 舞蹈影像 | [回光](references/afterlight.md) · [两版对照](references/afterlight.jpg) | 用四条芭蕾实拍剪出十八秒竖片，比较原构图和沿落臂推近，换自己的两张截图试着对齐人物与亮点 |
 | 三维产品广告 | [刻度 01](references/dial.md) · [灯光对照](references/dial.jpg) | 用 Blender 制作十秒座钟广告，同步看相机环绕与扫光，试三档灯光，核对秒针与滴答声 |
 | 人物短片 | [爸，睡了吗？](references/reaction.md) · [三版分镜](references/reaction.jpg) | 比较先看见笑和先读到回复的差别，在同一帧更换对白，练习视线衔接与手势连续 |
 | 城市纪实 | [纽约四景](references/city.md) · [画幅对照](references/city-sar.jpg) | 用四部纽约早期影片拆解随车过弯、街角定镜、沿楼仰摇和地铁进站，核验逐帧来源 |
