@@ -1,0 +1,28 @@
+{
+  "title": "爸，睡了吗？",
+  "fps": 24,
+  "shots": [
+    {
+      "file": "39782.mp4",
+      "url": "https://mixkit.co/free-stock-video/happy-girl-lying-down-sending-messages-at-night-39782/",
+      "sha256": "770eff908e13f9c18d44bccd85a44dc0e874ecf1a9c19e3ae7117eed1a357e26",
+      "first": 118, "frames": 48, "start": 0
+    },
+    {
+      "file": "39789.mp4",
+      "url": "https://mixkit.co/free-stock-video/girl-lying-down-chatting-on-her-cell-phone-before-sleeping-39789/",
+      "sha256": "62bde0d018b8d175ee6e3e6db8b7e37feefc472fc66edc80bf338ad4780cab5e",
+      "first": 32, "frames": 240, "start": 96
+    }
+  ],
+  "reply_frames": 42,
+  "presets": {
+    "A": {"start":136,"reply":"睡着啦。"},
+    "B": {"start":184,"reply":"睡着啦。"},
+    "C": {"start":136,"reply":"在等你。"}
+  },
+  "landmarks": [
+    {"N":162,"F":98,"note":"闭唇微笑的观察点"},
+    {"N":228,"F":164,"note":"指尖离开手机的观察点"}
+  ]
+}

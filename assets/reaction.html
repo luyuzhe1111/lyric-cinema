@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>爸，睡了吗？ · 人物反应剪辑台</title>
+<style>
+:root{color-scheme:dark;--ink:#faf2e8;--low:#bbbccb;--line:#424458;--accent:#ffc19f;--panel:#202235;--mono:"Cascadia Mono",Consolas,monospace;--serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at right top,#252640 0,transparent 54%),#131524;color:var(--ink);font:16px/1.55 "Microsoft YaHei","PingFang SC",sans-serif;min-height:100vh}
+main{max-width:1184px;margin:auto;padding:25px 34px}
+header,.row,.controls,.cell,footer{display:flex;align-items:center;gap:10px}
+header{padding-bottom:20px;gap:16px}
+header svg{color:var(--accent);width:54px;height:54px;flex-shrink:0}
+h1,h2,p{margin:0}
+h1{font:650 39px/1.3 var(--serif);letter-spacing:.035em}
+header .sub{margin-left:auto;letter-spacing:.12em}
+.sub,footer{font-size:14px;color:var(--low)}
+.mono,output,time{font:15px/1.3 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+button,select{background:none;color:inherit;border:1px solid var(--line);border-radius:6px;font:inherit;cursor:pointer;padding:8px 12px;line-height:1.45}
+button:disabled{opacity:.35;cursor:default}
+button:enabled:hover,select:hover{border-color:var(--accent);color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 342px;gap:29px}
+section,aside{min-width:0}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:black;border-radius:8px 8px 0 0}
+.meta{gap:12px;background:#0a0c13;border-radius:0 0 8px 8px;padding:10px 16px;color:var(--low);font-size:14px}
+.meta output{font-size:16px;color:var(--accent);margin-right:auto}
+#src{font:14px var(--mono)}
+.controls{margin:14px 0 20px}
+#play{background:var(--accent);color:#30222a;border:1px solid transparent;padding-inline:19px;font-weight:650}
+#play:enabled:hover{background:#ffd6b8}
+#speed{margin-left:auto;font:15px var(--mono);height:40px}
+#mute{color:var(--low);min-width:76px}
+#mute[aria-pressed=true]{color:var(--accent)}
+#note{color:var(--accent)}
+.track{position:relative;isolation:isolate;--pos:0%;margin:0 8px}
+.ticks{justify-content:space-between;color:var(--low);font:12px var(--mono);margin-bottom:7px}
+#seek{position:absolute;inset:20px -8px auto;width:calc(100% + 16px);height:45px;opacity:0;z-index:4;cursor:pointer;margin:0}
+#seek:focus-visible+.rail{outline:2px solid var(--accent);outline-offset:3px}
+.rail{display:grid;grid-template-columns:1fr 1fr 5fr;gap:2px;overflow:hidden;border-radius:4px}
+.rail span{background:#383d5a;color:#edeafa;font-size:14px;line-height:35px;text-align:center}
+.rail span:nth-child(2){background:#534663}
+.rail span:last-child{background:#374058}
+.lane{position:relative;margin-top:5px;height:37px;background:#242739;border-radius:4px;touch-action:pan-y}
+#block{position:absolute;top:0;bottom:0;width:12.5%;min-width:0;font-size:14px;color:#342232;background:#ffbc99;border:0;padding:0;border-radius:4px;cursor:grab;font-weight:600;touch-action:none;user-select:none}
+#block:hover{color:#221620;background:#ffd6be}
+#block:active{cursor:grabbing}
+#block::before,#block::after{content:"";position:absolute;top:10px;height:17px;border-inline:1px solid #a36757;width:2px}
+#block::before{left:5px}
+#block::after{right:5px}
+#head{position:absolute;left:var(--pos);top:19px;bottom:-3px;width:2px;background:#fff4e6;box-shadow:0 0 3px #272334;pointer-events:none;z-index:3}
+#head::before{position:absolute;content:"";left:-5px;top:0;border:6px solid transparent;border-top:8px solid #fff4e6}
+.pin{position:absolute;top:-40px;bottom:0;border-left:1px dashed #fff9;pointer-events:none}
+.pin.s{left:48.2142857%}.pin.h{left:67.8571429%}
+.landmarks{margin-top:16px;justify-content:space-between;gap:7px}
+.landmarks button{font-size:14px;flex:1;padding:6px 2px;color:#ebecf9}
+.landmarks button span{font:14px var(--mono);color:var(--accent);margin-right:8px}
+#save{margin-left:auto;white-space:nowrap}
+aside{background:var(--panel);border:1px solid #393c52;border-radius:9px;padding:22px}
+h2{font-size:19px;letter-spacing:.035em;font-weight:600}
+aside .sub{margin:5px 0 13px}
+.presets{display:grid;gap:7px}
+.presets button{display:flex;text-align:left;align-items:center;gap:13px;padding:11px 14px}
+.presets button b{font:21px var(--serif);color:var(--accent)}
+.presets small{margin-left:auto;font:14px var(--mono);color:var(--low)}
+.presets button[aria-pressed=true],.answers button[aria-pressed=true]{background:#3b3039;border-color:#d09880;color:var(--accent)}
+.rule{border:0;border-top:1px solid var(--line);margin:21px 0}
+.row.spread{justify-content:space-between}
+.row output{color:var(--accent)}
+#start{display:block;width:100%;margin:8px 0;height:24px;accent-color:var(--accent);cursor:pointer}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.answers button{padding:9px 4px;font-size:16px}
+#status{color:var(--accent);font-size:15px;margin-bottom:8px}
+#hint{font-size:15px;color:#dedde7;line-height:1.75}
+footer{margin-top:24px;border-top:1px solid var(--line);padding-top:14px;font-size:13px}
+@media(max-width:1000px){
+ main{padding:22px}.layout{grid-template-columns:minmax(0,1fr) 300px;gap:20px}
+ .controls{gap:5px}.controls button,#play{padding-inline:8px}
+ aside{padding:17px}.presets button{padding:9px}
+ #block::before,#block::after{display:none}
+}
+@media(max-width:805px){
+ main{max-width:730px;padding:15px}.layout{display:block}
+ header{gap:12px;padding-bottom:14px}header svg{width:41px;height:41px}h1{font-size:31px}
+ aside{margin-top:18px}.presets{grid-template-columns:repeat(3,1fr)}
+ .presets button{display:grid;gap:2px;text-align:center;justify-items:center;font-size:15px}
+ .presets small{margin:0}.rule{margin:16px 0}
+ .controls{margin:10px 0 14px}.landmarks{margin-top:12px}
+}
+@media(max-width:530px){
+ main{padding:12px}header .sub{display:none}
+ .controls button,#play,#speed{font-size:14px;padding:7px 6px;min-height:39px}#mute{min-width:56px}
+ .meta{padding:8px 9px;gap:6px}.meta output{font-size:14px}#src{font-size:12px}
+ .rail span,#block{font-size:12px}.landmarks button{font-size:13px}
+ .presets button{font-size:14px;padding:7px 2px}
+ footer{align-items:flex-start;flex-direction:column;gap:10px;margin-top:16px}
+ #save{width:100%}
+}
+@media(max-width:375px){
+ .controls{flex-wrap:wrap}#speed{font-size:13px;padding:2px}
+ #src{font-size:11px}.meta{font-size:12px}.landmarks button span{margin-right:3px;font-size:12px}
+ .presets button{font-size:13px}aside{padding:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="0 0 56 56" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M23 5A22 22 0 1 0 51 33 23 23 0 0 1 23 5Z"/><path d="m38 4 2.5 8L48 15l-7.5 2.5L38 26l-3-8.5-7-2.5 7-3Z" fill="currentColor" stroke="none"/><circle cx="49" cy="7" r="1.5" fill="currentColor"/></svg>
+<h1>爸，睡了吗？</h1>
+<p class="sub">人物短片　/　反应镜头练习</p>
+</header>
+<div class="layout">
+<section>
+<canvas id="screen" width="640" height="360" role="img" aria-label="短片预览"></canvas>
+<div class="row meta"><output id="n"></output><span id="shot"></span><span id="src"></span></div>
+<div class="controls">
+<button id="play" disabled>播放</button>
+<button id="prev" title="左方向键">上一帧</button><button id="next" title="右方向键">下一帧</button>
+<select id="speed" aria-label="播放速度"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select>
+<button id="mute" aria-pressed="false">静音</button>
+</div>
+<p id="note" role="alert"></p>
+<div class="track" id="track">
+<div class="ticks row"><span>0 s</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12</span><span>14 s</span></div>
+<input type="range" id="seek" min="0" max="335" step="1" value="0" aria-label="成片帧号">
+<div class="rail"><span>近景</span><span>发问</span><span>人物反应</span></div>
+<div class="lane" id="lane"><i class="pin s"></i><i class="pin h"></i><button id="block" title="左右拖动回复镜头" aria-label="拖动回复镜头，或用下方滑块调节">回复</button></div>
+<i id="head"></i></div>
+<div class="row landmarks">
+<button id="smile"><span>N162</span>嘴角上扬</button>
+<button id="hand"><span>N228</span>手离开手机</button>
+</div>
+</section>
+<aside>
+<h2>先看见笑，还是先读到回复？</h2>
+<p class="sub">点 N162，再切换 A 和 B，时间停在同一帧。</p>
+<div class="presets">
+<button id="presetA"><b>A</b>先给回复<small>N136</small></button>
+<button id="presetB"><b>B</b>先给笑容<small>N184</small></button>
+<button id="presetC"><b>C</b>换句回复<small>N136</small></button>
+</div>
+<hr class="rule">
+<div class="row spread"><label for="start">回复入点</label><output id="range" for="start"></output></div>
+<input type="range" id="start" min="120" max="198" step="1" value="136" aria-label="回复镜头起始帧">
+<p class="sub">拖动色块或滑块。回复固定占 42 帧，底下的人物动作继续走。</p>
+<div class="answers"><button id="reply0"></button><button id="reply1"></button></div>
+<hr class="rule">
+<p id="status"></p><p id="hint"></p>
+</aside>
+</div>
+<footer>
+<p>14 秒　·　24 fps　·　虚构对话<br>方向键逐帧查看，空格播放。导出文件仅记录回复内容和入点。</p>
+<button id="save">导出剪辑设置 ↓</button>
+</footer>
+</main>
+<script>
+"use strict";
+const data=__STUDIO_DATA__;
+const $=id=>document.getElementById(id), fps=data.rate, count=data.base.length, len=42;
+const ctx=$("screen").getContext("2d",{alpha:false});
+if(fps!==24||count!==336||data.reply.length!==2||data.reply.some(a=>a.frames.length!==len))throw Error("剪辑表与预览素材不一致");
+let pos=0,start=136,choice=0;
+const presets=[[136,0],[184,0],[136,1]];
+const hit=n=>n>=start&&n<start+len;
+const active=n=>hit(n)?"r"+choice+"."+String(n-start):"b"+n;
+const cache=new Map();
+function load(n){
+ const key=active(n);
+ if(cache.has(key))return cache.get(key);
+ const img=new Image();
+ cache.set(key,img);
+ img.onload=()=>{if(active(pos)===key)paint(img)};
+ img.onerror=()=>{pause();$("note").textContent="画面加载失败，请检查预览文件。"};
+ img.src="data:image/jpeg;base64,"+(hit(n)?data.reply[choice].frames[n-start]:data.base[n]);
+ if(cache.size>44)cache.delete(cache.keys().next().value);
+ return img;
+}
+function paint(img){
+ ctx.drawImage(img,0,0,640,360);
+ $("n").textContent="N"+pos+" / 335";
+ $("src").textContent=pos<48?"39782 · F"+(118+pos):pos<96?"":"39789 · F"+(pos-64);
+ $("shot").textContent=hit(pos)?"回复覆盖":pos<48?"近景":pos<96?"发问":"反应";
+ $("screen").setAttribute("aria-label","成片 N"+pos+"，"+(hit(pos)?data.reply[choice].text:$("shot").textContent));
+ $("play").disabled=false;
+ window.reactionReady=true;
+ window.reactionFrame=pos;
+}
+function show(n){
+ pos=Math.max(0,Math.min(count-1,Math.round(n)));
+ $("seek").value=pos;
+ $("prev").disabled=pos===0;$("next").disabled=pos===count-1;
+ $("track").style.setProperty("--pos",(100*pos/count)+"%");
+ window.reactionReady=false;window.reactionFrame=null;
+ const img=load(pos);
+ if(img.complete&&img.naturalWidth)paint(img);
+ for(let i=pos+1;i<Math.min(count,pos+6);i++)load(i);
+}
+function edit(n,c){
+ pause();
+ start=Math.round(Math.max(120,Math.min(198,n)));choice=c;
+ $("block").style.left=100*start/count+"%";$("start").value=start;
+ $("range").textContent="N"+start+" – N"+(start+len-1);
+ presets.forEach(([v,k],i)=>$("preset"+"ABC"[i]).setAttribute("aria-pressed",start===v&&choice===k));
+ data.reply.forEach((x,i)=>{$("reply"+i).textContent=x.text;$("reply"+i).setAttribute("aria-pressed",choice===i)});
+ $("status").textContent="N162 "+(hit(162)?"被遮住":"可见")+"　·　N228 "+(hit(228)?"被遮住":"可见");
+ $("hint").textContent=hit(162)?"N162 落在回复里。回到人脸时，能看出她是什么时候开始笑的吗？":start+len===162?"N162 是回到人脸的第一帧。再往后挪一帧，看谁会被挡住。":hit(228)?"先看见她笑，回复盖住了 N228。回到人物时，手的位置连得上吗？":"先看到嘴角的变化，再读回复。试试只换一句话，看这次微笑像是在想什么。";
+ window.reactionEdit={start,reply:data.reply[choice].text};
+ show(pos);
+}
+let audio=null,gain=null,sound=null,node=null,preparing=null,muted=false;
+let playing=false,run=0,raf,at,from,speed=1;
+function pause(){
+ run++;playing=false;cancelAnimationFrame(raf);
+ if(node){node.stop();node.disconnect();node=null}
+ $("play").textContent="播放";
+}
+function jump(n){pause();show(n)}
+async function prepare(){
+ const str=atob(data.wav),arr=new Uint8Array(str.length);
+ for(let i=0;i<str.length;i++)arr[i]=str.charCodeAt(i);
+ sound=await audio.decodeAudioData(arr.buffer);
+}
+function tick(){
+ if(!playing)return;
+ const n=from+Math.floor(Math.max(0,audio.currentTime-at)*speed*fps);
+ if(n>=count){show(count-1);pause();return}
+ if(n!==pos)show(n);
+ raf=requestAnimationFrame(tick);
+}
+async function toggle(){
+ if(playing){pause();return}
+ if(pos===count-1)show(0);
+ const id=++run;
+ playing=true;$("play").textContent="暂停";
+ try{
+  if(!audio){
+   audio=new AudioContext();gain=audio.createGain();gain.gain.value=muted?0:1;gain.connect(audio.destination);
+  }
+  await audio.resume();
+  if(!sound){preparing=preparing||prepare();await preparing}
+  if(id!==run)return;
+  node=audio.createBufferSource();node.buffer=sound;
+  speed=Number($("speed").value);node.playbackRate.value=speed;node.connect(gain);
+  from=pos;at=audio.currentTime+.025;node.start(at,from/fps);tick();
+ }catch(e){pause();$("note").textContent="声音未能加载，仍可逐帧查看。"}
+}
+$("play").onclick=toggle;
+$("prev").onclick=()=>jump(pos-1);$("next").onclick=()=>jump(pos+1);
+$("smile").onclick=()=>jump(162);$("hand").onclick=()=>jump(228);
+$("speed").onchange=()=>{if(playing){pause();toggle()}};
+$("mute").onclick=()=>{
+ muted=!muted;if(gain)gain.gain.setTargetAtTime(muted?0:1,audio.currentTime,.009);
+ $("mute").textContent=muted?"开声音":"静音";$("mute").setAttribute("aria-pressed",muted);
+};
+$("seek").oninput=e=>jump(+e.target.value);
+$("start").oninput=e=>edit(+e.target.value,choice);
+presets.forEach(([v,k],i)=>$("preset"+"ABC"[i]).onclick=()=>edit(v,k));
+data.reply.forEach((x,i)=>$("reply"+i).onclick=()=>edit(start,i));
+let drag=null;
+$("block").onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ pause();e.currentTarget.setPointerCapture(e.pointerId);
+ drag={x:e.clientX,id:e.pointerId,start};
+};
+$("block").onpointermove=e=>{
+ if(drag&&drag.id===e.pointerId)edit(drag.start+(e.clientX-drag.x)*count/$("lane").getBoundingClientRect().width,choice);
+};
+$("block").onlostpointercapture=()=>{drag=null};
+$("save").onclick=()=>{
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(window.reactionEdit,null,2)],{type:"application/json"}));
+ a.download="reaction-edit.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+document.addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==="SELECT")return;
+ if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+  if(e.target.id==="start")return;
+  e.preventDefault();jump(pos+(e.key==="ArrowRight"?1:-1));
+ }else if(e.code==="Space"){
+  e.preventDefault();if(!e.repeat)toggle();
+ }
+});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+edit(136,0);
+</script>
+</body></html>
