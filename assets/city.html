@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>纽约四景 · 逐帧看机位</title>
+<style>
+:root{--paper:#f4efdf;--ink:#153735;--red:#ad3e26;--muted:#54635b;--rule:#b7b7a4;--serif:"Noto Serif SC","Songti SC",SimSun,serif;--num:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+main{max-width:1144px;margin:auto;padding:22px 36px}
+h1,h2,p{margin:0}
+button,input,select{font:inherit;color:inherit;cursor:pointer}
+button,select{background:transparent;border:1px solid var(--rule);border-radius:2px;padding:6px 12px;line-height:1.4;min-height:40px;touch-action:manipulation}
+button:hover,select:hover{border-color:var(--ink);background:#1537350b}
+button:disabled{cursor:default;opacity:.5}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+button[aria-pressed=true],#play{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+#play:hover{background:#244f48}
+header,.mast,.bar,.row,.meta,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-top:4px solid;padding:12px 0}
+.mast{justify-content:flex-start;gap:18px}
+h1,h2{font-family:var(--serif);font-weight:800;letter-spacing:.035em;line-height:1.22}
+h1{font-size:clamp(32px,4vw,50px)}
+h1 span{font-size:.53em;font-weight:500;vertical-align:middle;letter-spacing:.09em;white-space:nowrap}
+.mast svg{color:var(--red);width:54px}
+.era{font:italic 25px var(--num);letter-spacing:.04em;text-align:right}
+.era small{display:block;font:600 10px/1.7 system-ui;letter-spacing:.23em}
+#shots{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--ink);margin-bottom:24px}
+#shots button{display:flex;align-items:center;gap:14px;text-align:left;border:0;border-radius:0;padding:12px 16px}
+#shots img{width:72px;aspect-ratio:4/3;object-fit:contain;background:black}
+#shots b{display:block;letter-spacing:.08em;font-size:17px;font-weight:550}
+#shots em{font:italic 18px var(--num);letter-spacing:.05em;color:var(--red)}
+#shots [aria-pressed=true] em{color:#efc6a4}
+.layout{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(345px,1fr);gap:clamp(25px,4vw,56px)}
+canvas{background:#050505;display:block;width:100%;aspect-ratio:4/3}
+.meta{background:var(--ink);color:var(--paper);font-size:14px;padding:8px 16px;font-variant-numeric:tabular-nums}
+.meta b{font:600 16px Consolas,monospace;letter-spacing:.04em}
+.track{position:relative;margin:12px 0 8px;height:26px}
+#pos{position:absolute;inset:0;width:100%;height:100%;margin:0;accent-color:var(--red)}
+#ticks{position:absolute;inset:0 8px;pointer-events:none}
+#ticks i{position:absolute;width:1px;height:6px;top:0;background:var(--ink)}
+.bar{gap:8px}
+.bar button{flex:1}
+.bar #play{flex:1.3}
+.bar select{max-width:25%;font-size:15px;padding-inline:8px}
+.row{justify-content:flex-start;flex-wrap:wrap;gap:8px}
+#cuts{margin-top:15px}
+#cuts button,#anchors button{font:15px Consolas,monospace;padding:6px 10px;min-height:36px}
+.sub,.hint,footer{font-size:14px;color:var(--muted)}
+.sub{margin-right:3px}
+#date{font:italic 24px var(--num);letter-spacing:.025em;color:var(--red);font-variant-numeric:tabular-nums}
+#method{font-weight:600;letter-spacing:.16em;color:var(--red);margin-left:auto}
+aside>div:first-child{border-bottom:1px solid var(--ink);padding-bottom:10px;margin-bottom:18px}
+h2{font-size:clamp(24px,2.45vw,30px)}
+#caption{font:500 20px/1.65 var(--serif);margin:12px 0 16px}
+#anchors button{color:var(--red)}
+#source{font:italic 16px/1.35 var(--num);margin-top:16px;overflow-wrap:anywhere}
+#file{font:13px/1.6 Consolas,monospace;color:var(--muted)}
+section{border-block:1px solid var(--rule);margin:20px 0 12px;padding:16px 0}
+section h3{font:700 20px var(--serif);margin:0 0 8px}
+section .hint{margin-bottom:14px}
+#compare{color:var(--red);border-color:var(--red);font-weight:550;width:100%}
+#views{display:flex;gap:6px;margin-top:8px}
+#views[hidden]{display:none}
+#views button{flex:1;padding:6px;font-size:15px}
+#note{font-size:14px;color:var(--muted);line-height:1.7}
+footer{margin-top:26px;padding-top:12px;border-top:1px solid var(--ink);font-size:13px;align-items:baseline}
+footer small{font:italic 14px/1.4 var(--num)}
+@media(max-width:950px){
+ main{padding:16px 22px}.layout{grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);gap:24px}
+ #shots button{padding:10px;gap:9px}#shots img{width:58px}
+ .meta{font-size:13px;padding:8px;gap:4px}.meta b{font-size:14px}
+ #cuts button,#anchors button{font-size:14px;padding:5px 8px}.row,.bar{gap:5px}
+ .bar button{font-size:15px;padding:6px}#caption{font-size:18px}
+}
+@media(max-width:760px){
+ main{max-width:600px;padding:12px 16px}.layout{display:block}aside{margin-top:24px}
+ .mast{gap:8px}.mast svg{width:34px}.era{font-size:16px}.era small{font-size:8px}
+ #shots{margin-bottom:14px}#shots img{display:none}#shots button{justify-content:center;padding:6px 0;text-align:center}#shots em{font-size:15px}#shots b{font-size:15px;letter-spacing:.04em}
+ .bar button,.bar select{min-height:44px}
+ footer{display:block}footer small{display:block;margin-top:5px}
+}
+@media(max-width:480px){
+ main{padding:10px 12px}.era{display:none}.mast svg{width:38px}header{padding:10px 0}
+ h1{font-size:29px}h1 span{font-size:16px}
+ #cuts button,#anchors button{padding:4px 7px;min-height:38px}
+ .sub{font-size:13px}.meta{font-size:12px}.meta b{font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="mast">
+  <svg aria-hidden="true" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3">
+   <circle cx="28" cy="28" r="26"/><path d="M9 46 25 13h6l16 33M28 13V4M3 24h50M7 39h42M12 31h32M21 18h14M16 50h24"/>
+  </svg>
+  <h1>纽约四景<span> · 逐帧看机位</span></h1>
+ </div>
+ <div class="era">1899 — 1905<small>NEW YORK CITY</small></div>
+</header>
+<nav id="shots" aria-label="按拍摄年份切换镜头"></nav>
+<div class="layout">
+ <div>
+  <canvas id="screen" width="1024" height="768" role="img" aria-label="档案画面"></canvas>
+  <div class="meta">
+   <span>成片 N <b id="n"></b></span><span>馆藏 F <b id="f"></b></span><span>素材 C <b id="c"></b></span>
+  </div>
+  <div class="track"><input type="range" id="pos" aria-label="成片帧号" min="0" value="0" step="1"><div id="ticks"></div></div>
+  <div class="bar">
+   <button id="prev" title="方向键 ←">上一帧</button>
+   <button id="play" title="空格键">播放</button>
+   <button id="next" title="方向键 →">下一帧</button>
+   <select id="speed" aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select>
+  </div>
+  <div class="row" id="cuts"><span class="sub">切点前一帧</span></div>
+ </div>
+ <aside>
+  <div class="row"><span id="date"></span><span id="method"></span></div>
+  <h2 id="place"></h2>
+  <p id="caption"></p>
+  <div class="row" id="anchors"></div>
+  <p id="source"></p>
+  <p id="file"></p>
+  <section>
+   <h3>乘客怎么变瘦了？</h3>
+   <p class="hint">地铁副本的像素宽高比为 4∶3。切换同一帧的两种显示方式，留意乘客的身形和立柱的宽度。</p>
+   <button id="compare">看站台上的乘客 · F7800</button>
+   <div id="views" role="group" aria-label="地铁画面显示方式" hidden>
+    <button id="corrected" aria-pressed="true">按比例校正</button>
+    <button id="square" aria-pressed="false">误作方形像素</button>
+   </div>
+  </section>
+  <p id="note">三组帧号都从 0 开始。点击切点前一帧，再按 → 看下一镜。也可以用 ← 和 → 往返比较。</p>
+ </aside>
+</div>
+<footer>
+ <span>无声档案节选 · <span id="spec"></span> · 离线预览</span>
+ <small>Library of Congress, Motion Picture, Broadcasting, and Recorded Sound Division.</small>
+</footer>
+</main>
+<script>
+"use strict";
+const data=__STUDIO_DATA__;
+const $=id=>document.getElementById(id);
+const shots=data.shots, frames=data.frames, last=frames.length-1;
+const ctx=$("screen").getContext("2d",{alpha:false});
+let index=0, current=-1, raw=false, playing=false, request=0, startFrame=0, startAt=0, total=0;
+const starts=shots.map(s=>{const n=total;total+=s.count;return n});
+if(total!==frames.length)throw Error("预览帧数与剪辑表不一致");
+const fourth=shots[3], compareF=fourth.examples.at(-1);
+const narrow=matchMedia("(max-width:760px)");
+function placeViews(){
+ const el=narrow.matches?document.querySelector(".meta"):$("compare");
+ el.after($("views"));
+}
+placeViews();narrow.addEventListener("change",placeViews);
+$("compare").textContent="看站台上的乘客 · F"+compareF;
+$("pos").max=last;
+$("spec").textContent=data.fps+" fps · "+total+" 帧";
+function button(parent,label,action){
+ const b=document.createElement("button");
+ b.textContent=label;b.onclick=action;$(parent).append(b);return b;
+}
+function pixels(g,img,shot,uncorrected){
+ const w=g.canvas.width,h=g.canvas.height;
+ if(!shot.trim_x||uncorrected){g.drawImage(img,0,0,w,h);return}
+ const margin=shot.trim_x*img.naturalWidth/1440;
+ g.fillStyle="black";g.fillRect(0,0,w,h);
+ g.drawImage(img,margin,0,img.naturalWidth-2*margin,img.naturalHeight,0,h*12/1080,w,h*1056/1080);
+}
+function photo(n){
+ const img=new Image();
+ img.src="data:image/jpeg;base64,"+frames[n];
+ return img;
+}
+const tabs=shots.map((shot,i)=>{
+ const tab=button("shots","",()=>jump(starts[i]));
+ const thumb=new Image(),src=photo(starts[i]+shot.examples[1]-shot.in_frame);
+ thumb.alt="";
+ src.onload=()=>{
+  const c=document.createElement("canvas");c.width=144;c.height=108;
+  pixels(c.getContext("2d"),src,shot,false);thumb.src=c.toDataURL();
+ };
+ const text=document.createElement("span"),year=document.createElement("em"),move=document.createElement("b");
+ year.textContent=shot.photographed.slice(0,4);move.textContent=shot.move;
+ text.append(year,move);tab.append(thumb,text);
+ if(i){
+  const k=starts[i]-1;
+  button("cuts","N"+k,()=>jump(k)).title=shots[i-1].move+" → "+shot.move;
+  const tick=document.createElement("i");tick.style.left=(100*starts[i]/last)+"%";$("ticks").append(tick);
+ }
+ return tab;
+});
+function setShot(i){
+ const s=shots[i];
+ current=i;raw=false;
+ tabs.forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
+ $("date").textContent=s.photographed.replaceAll("-",".");
+ $("method").textContent=s.move;$("place").textContent=s.place;
+ $("caption").textContent=s.caption;$("source").textContent=s.title;
+ $("file").textContent=s.file+"  /  F"+s.in_frame+"–"+(s.in_frame+s.count-1);
+ $("views").hidden=i!==3;
+ $("anchors").replaceChildren();
+ const sub=document.createElement("span");sub.className="sub";sub.textContent="看细节";$("anchors").append(sub);
+ for(const f of s.examples)button("anchors","F"+f,()=>jump(starts[i]+f-s.in_frame));
+}
+const cache=new Map();
+function load(n){
+ if(!cache.has(n)){
+  const img=photo(n);
+  cache.set(n,img);
+  img.onload=()=>{if(index===n)paint(n,img)};
+  img.onerror=()=>{stop();$("note").textContent="预览图读取失败，请检查 N"+n};
+ }
+ return cache.get(n);
+}
+function paint(n,img){
+ const s=shots[current],f=s.in_frame+n-starts[current];
+ pixels(ctx,img,s,raw);
+ $("screen").setAttribute("aria-label",s.place+"，"+s.move+"，F"+f+(raw?"，误作方形像素":""));
+ $("n").textContent=n;$("f").textContent=f;$("c").textContent=f-s.origin;
+ window.cityFrame=n;window.cityReady=true;
+}
+function show(n){
+ index=Math.max(0,Math.min(last,n));
+ const i=starts.findLastIndex(start=>index>=start);
+ if(i!==current)setShot(i);
+ $("corrected").setAttribute("aria-pressed",!raw);
+ $("square").setAttribute("aria-pressed",raw);
+ $("pos").value=index;
+ $("prev").disabled=index===0;$("next").disabled=index===last;
+ for(const k of cache.keys())if(k<index-4||k>index+6)cache.delete(k);
+ const img=load(index);
+ if(img.complete&&img.naturalWidth)paint(index,img);
+ for(let k=index+1;k<=Math.min(last,index+3);k++)load(k);
+}
+function stop(){
+ playing=false;cancelAnimationFrame(request);$("play").textContent="播放";
+}
+function jump(n){stop();show(n)}
+function resetTime(){startFrame=index;startAt=performance.now()}
+function tick(now){
+ if(!playing)return;
+ const n=startFrame+Math.floor(Math.max(0,now-startAt)*data.fps*Number($("speed").value)/1000);
+ if(n!==index)show(n);
+ if(n>=last){stop();return}
+ request=requestAnimationFrame(tick);
+}
+function toggle(){
+ if(playing){stop();return}
+ if(index===last)show(0);
+ playing=true;resetTime();$("play").textContent="暂停";request=requestAnimationFrame(tick);
+}
+$("play").onclick=toggle;
+$("prev").onclick=()=>jump(index-1);$("next").onclick=()=>jump(index+1);
+$("pos").oninput=e=>jump(+e.target.value);
+$("speed").onchange=resetTime;
+$("compare").onclick=()=>{
+ raw=false;jump(starts[3]+compareF-fourth.in_frame);
+ if(narrow.matches)$("screen").scrollIntoView({block:"start"});
+};
+$("corrected").onclick=()=>{raw=false;jump(index)};
+$("square").onclick=()=>{raw=true;jump(index)};
+document.addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==="SELECT")return;
+ if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+  e.preventDefault();jump(index+(e.key==="ArrowRight"?1:-1));
+ }else if(e.code==="Space"&&e.target.tagName!=="BUTTON"){
+  e.preventDefault();if(!e.repeat)toggle();
+ }
+});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+show(0);
+</script>
+</body>
+</html>

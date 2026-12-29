@@ -1,0 +1,94 @@
+{
+  "title": "纽约四景",
+  "fps": 24,
+  "shots": [
+    {
+      "file": "01870081.mp4",
+      "title": "Elevated railroad, New York",
+      "catalog": "https://www.loc.gov/item/00694393/",
+      "photographed": "1899",
+      "place": "第九大道高架铁路",
+      "move": "随车过弯",
+      "caption": "铁轨向左弯，右边的护栏迎面扫过。",
+      "full_frames": 2093,
+      "clip_start": 951,
+      "clip_stop": 1180,
+      "in_frame": 982,
+      "count": 168,
+      "examples": [
+        988,
+        1030,
+        1110
+      ],
+      "sar": "1:1",
+      "trim_x": 0,
+      "sha256": "da52663a68f5306fbea5cc372e48ee506cbfd03ce660333c4a5349724390bb77"
+    },
+    {
+      "file": "00179355.mp4",
+      "title": "Broadway & Union Square, New York",
+      "catalog": "https://www.loc.gov/item/94500023/",
+      "photographed": "1901-08-19",
+      "place": "百老汇与十四街",
+      "move": "街角定镜",
+      "caption": "盯住楼角，看两辆马车一近一远地错开。",
+      "full_frames": 833,
+      "clip_start": 313,
+      "clip_stop": 508,
+      "in_frame": 316,
+      "count": 168,
+      "examples": [
+        320,
+        371,
+        453
+      ],
+      "sar": "1:1",
+      "trim_x": 0,
+      "sha256": "07eae0e504560e24d349d4a40002867a407ae125166244e32874690994550ea7"
+    },
+    {
+      "file": "01629085.mp4",
+      "title": "Panorama of Flatiron Building",
+      "catalog": "https://www.loc.gov/item/00694389/",
+      "photographed": "1902-10-08",
+      "place": "熨斗大厦",
+      "move": "仰摇",
+      "caption": "镜头沿楼面抬起，街灯一点点沉下去。",
+      "full_frames": 1618,
+      "clip_start": 717,
+      "clip_stop": 1051,
+      "in_frame": 770,
+      "count": 240,
+      "examples": [
+        776,
+        880,
+        1003
+      ],
+      "sar": "1:1",
+      "trim_x": 0,
+      "sha256": "a21fbf90fa8fd53fca863d125ee6cce559cebb2ea7fc19c4b4255f0ab36e5718"
+    },
+    {
+      "file": "01810601.mp4",
+      "title": "Interior N.Y. subway, 14th St. to 42nd St",
+      "catalog": "https://www.loc.gov/item/00694394/",
+      "photographed": "1905-05-21",
+      "place": "地铁十四街至四十二街",
+      "move": "跟车进站",
+      "caption": "跟住前车，等左侧的站台从暗处露出来。",
+      "full_frames": 9146,
+      "clip_start": 7540,
+      "clip_stop": 7870,
+      "in_frame": 7600,
+      "count": 240,
+      "examples": [
+        7605,
+        7704,
+        7800
+      ],
+      "sar": "4:3",
+      "trim_x": 168,
+      "sha256": "719b28dcdcdeb7a36e92e450f5f3476e31fa33c2ed6034a41e3e04b36345f8ec"
+    }
+  ]
+}

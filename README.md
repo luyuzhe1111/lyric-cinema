@@ -6,11 +6,14 @@
 
 | 想学什么 | 入口 | 实际能做什么 |
 |---|---|---|
+| 城市纪实 | [纽约四景](references/city.md) · [画幅对照](references/city-sar.jpg) | 用四部纽约早期影片拆解随车过弯、街角定镜、沿楼仰摇和地铁进站，核验逐帧来源 |
 | 科普动效 | [月亮为什么有圆缺](references/lunar.md) | 从两份 NASA 月面数据生成交互页面、20 秒无声视频，再按帧对齐自己的普通话讲解 |
 | 运动剪辑 | [离地](references/relay.md) | 对齐拳击、运球与舞者的动作，改变三栏切点，比较同拍和错开 |
 | 商品特写 | [一杯咖啡](references/genre-study.md) | 扫描已有素材的内部切点和黑尾，重组五镜十二秒 |
 | 叙事和歌词 | [镜头设计](references/direction.md) · [剪辑衔接](references/continuity.md) | 按动作和情绪选择景别，处理实拍、动画与空镜的过渡 |
 | 工程交付 | [制作流程](references/production.md) · [剪辑工程互换](references/edit-bridge.md) | 复查镜头、音轨、帧率、颜色标记和素材重链 |
+
+![纽约四景的十二个参考画面，馆藏来自美国国会图书馆](references/city.jpg)
 
 ![月相动画的八个参考位置。处理自 NASA SVS 的 CGI Moon Kit，LRO / LROC / LOLA 及 ASU 数据](references/lunar.jpg)
 
