@@ -1,0 +1,188 @@
+{
+  "title": "少了一角",
+  "width": 1280,
+  "height": 720,
+  "fps": "24000/1001",
+  "frames": 432,
+  "serve": 308,
+  "defaultF": 48,
+  "rect": [
+    764,
+    330,
+    266,
+    170
+  ],
+  "luma_input": [
+    16,
+    32,
+    64,
+    112,
+    176,
+    220,
+    235
+  ],
+  "shots": [
+    {
+      "n": 0,
+      "base": 0,
+      "count": 48,
+      "src": "42473",
+      "f": 6,
+      "name": "落酱",
+      "tip": "看红酱先拉成细线，再在面饼中心摊开。",
+      "page": "https://mixkit.co/free-stock-video/putting-sauce-on-pizza-dough-42473/",
+      "full_frames": 96,
+      "sha256": "dfc056f4993970fd2568b22bf65da72933fd4d01597636760cb6f4ca75aff509",
+      "luma": [
+        16,
+        24,
+        55,
+        114,
+        179,
+        224,
+        235
+      ],
+      "chroma": 1.12
+    },
+    {
+      "n": 48,
+      "base": 48,
+      "count": 48,
+      "src": "42474",
+      "f": 3,
+      "name": "铺开",
+      "tip": "只留勺背走过的一段弧线。看饼边还留着一圈白。",
+      "page": "https://mixkit.co/free-stock-video/smearing-sauce-on-the-pizza-42474/",
+      "full_frames": 148,
+      "sha256": "4063a9f55bc3f06d5aad0d073fef66fbadf472ebc9e92374d92d164320c53698",
+      "luma": [
+        16,
+        24,
+        57,
+        117,
+        179,
+        224,
+        235
+      ],
+      "chroma": 1.13
+    },
+    {
+      "n": 96,
+      "base": 96,
+      "count": 64,
+      "src": "42475",
+      "f": 79,
+      "name": "撒芝士",
+      "tip": "把视线放到饼边的高度，看碎屑落下，等手掌压实。",
+      "page": "https://mixkit.co/free-stock-video/spreading-cheese-on-a-pizza-42475/",
+      "full_frames": 200,
+      "sha256": "94162319748382fbeadd054d42875e35d291ae43227562b1e7464e637611e868",
+      "luma": [
+        16,
+        23,
+        55,
+        115,
+        178,
+        221,
+        235
+      ],
+      "chroma": 1.09
+    },
+    {
+      "n": 160,
+      "base": 160,
+      "count": 48,
+      "src": "42477",
+      "f": 84,
+      "name": "补上香肠",
+      "tip": "手臂遮住左边，等它撤开，才看得清铺好的圆片。",
+      "page": "https://mixkit.co/free-stock-video/putting-pepperoni-on-a-pizza-42477/",
+      "full_frames": 169,
+      "sha256": "7d71cf4424da8ad6fa3c1c94712686e935c161742eb26f43f52247603780ee27",
+      "luma": [
+        16,
+        23,
+        59,
+        122,
+        184,
+        225,
+        235
+      ],
+      "chroma": 1.16
+    },
+    {
+      "n": 208,
+      "base": 208,
+      "count": 100,
+      "src": "42481",
+      "f": 20,
+      "name": "送进炉里",
+      "tip": "盯住炉边圆钮，再看铲子。饼离开台面后，画面跟着往下走。",
+      "page": "https://mixkit.co/free-stock-video/hot-oven-baking-pizzas-42481/",
+      "full_frames": 168,
+      "sha256": "76ff4025453a3024d87f0ab162048832636418c73fecc5fe011710f7d4138fa7",
+      "luma": [
+        16,
+        26,
+        64,
+        123,
+        182,
+        224,
+        235
+      ],
+      "chroma": 1.12
+    },
+    {
+      "n": 308,
+      "base": 308,
+      "count": 124,
+      "src": "42487",
+      "f": 0,
+      "name": "取走一角",
+      "tip": "看右下方，指尖伸进来，露出一块浅色盘底。",
+      "page": "https://mixkit.co/free-stock-video/pizza-while-someone-takes-a-slice-42487/",
+      "full_frames": 124,
+      "sha256": "ba57f207c16c32ea85bf34610d337a9b16ac2ce1159c699e4ea646f7066aad2f",
+      "luma": [
+        16,
+        22,
+        54,
+        110,
+        177,
+        223,
+        235
+      ],
+      "chroma": 1.12
+    }
+  ],
+  "sounds": [
+    {
+      "name": "酱汁触面",
+      "n": 24
+    },
+    {
+      "name": "掌心按下",
+      "n": 144
+    },
+    {
+      "name": "炉门下落",
+      "n": 216
+    },
+    {
+      "name": "铲面贴台",
+      "n": 228
+    },
+    {
+      "name": "铲子进炉",
+      "n": 284
+    },
+    {
+      "name": "捏住饼边",
+      "n": 363
+    },
+    {
+      "name": "取片分开",
+      "n": 385
+    }
+  ]
+}
