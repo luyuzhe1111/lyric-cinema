@@ -6,6 +6,7 @@
 
 | 想学什么 | 入口 | 实际能做什么 |
 |---|---|---|
+| 运动变速 | [林间一跃](references/ramp.md) · [六镜实拍](references/ramp.jpg) · [侧面腾空](references/ramp-speed.jpg) | 保持切点和关键动作不动，比较三种速度分配，按源帧重排拟音。也能用[自己的片段](scripts/ramp_own.py) |
 | 自然纪录片 | [借一阵风](references/wing.md) · [三镜观察](references/wing.jpg) · [竖屏对照](references/wing-frame.jpg) | 用枝头、滑翔、群飞三段独立实拍练习取景，拖动裁框调整跟拍，也能[换自己的视频](scripts/wing_own.py) |
 | 美食制作 | [少了一角](references/slice.md) · [六镜与切口](references/slice.jpg) · [盘底观察](references/slice-plate.jpg) | 从落酱、伸手或提起披萨开始，比较同一组镜头的不同剪法，导出离线选择并生成 Blender 分轨工程 |
 | 舞蹈影像 | [回光](references/afterlight.md) · [两版对照](references/afterlight.jpg) | 用四条芭蕾实拍剪出十八秒竖片，比较原构图和沿落臂推近，换自己的两张截图试着对齐人物与亮点 |
@@ -23,6 +24,21 @@
 ![纽约四景的十二个参考画面，馆藏来自美国国会图书馆](references/city.jpg)
 
 ![月相动画的八个参考位置。处理自 NASA SVS 的 CGI Moon Kit，LRO / LROC / LOLA 及 ASU 数据](references/lunar.jpg)
+
+## 用自己的视频试一次变速
+
+找一条至少 127 帧的短片，先选出需要看清的一帧。示例截取第 0 至 126 帧，把源帧 63 固定到输出帧 42，全镜共 85 帧。用 Python 3.10 或更新版本，准备带 libx264 的 FFmpeg 和 ffprobe。输入须为逐行、方像素、恒定帧率、限幅 BT.709 的 yuv420p 视频。具体检查方式见[林间一跃第八节](references/ramp.md)。
+
+~~~powershell
+python -m pip install numpy opencv-python
+python -B scripts/ramp_own.py ride.mp4 jump --first 0 --last 126 --pivot 63 --count 85 --m 42 --r 20 --desk
+~~~
+
+打开 jump/index.html，点击菱形回到关键帧，缩小动作半径，比较背景的移动。导出 ramp-choice.json 放进当前目录，用新目录保存改动。结果为静音 MP4 与逐帧 CSV。GitHub 包括脚本、教学图和资料来源，六段素材需自行按条目许可获取。
+
+~~~powershell
+python -B scripts/ramp_own.py ride.mp4 changed --first 0 --last 126 --pivot 63 --count 85 --m 42 --r 20 --choice ramp-choice.json
+~~~
 
 ## 拿自己的横片试一次跟拍
 
