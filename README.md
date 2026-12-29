@@ -6,6 +6,7 @@
 
 | 想学什么 | 入口 | 实际能做什么 |
 |---|---|---|
+| 三维产品广告 | [刻度 01](references/dial.md) · [灯光对照](references/dial.jpg) | 用 Blender 制作十秒座钟广告，同步看相机环绕与扫光，试三档灯光，核对秒针与滴答声 |
 | 人物短片 | [爸，睡了吗？](references/reaction.md) · [三版分镜](references/reaction.jpg) | 比较先看见笑和先读到回复的差别，在同一帧更换对白，练习视线衔接与手势连续 |
 | 城市纪实 | [纽约四景](references/city.md) · [画幅对照](references/city-sar.jpg) | 用四部纽约早期影片拆解随车过弯、街角定镜、沿楼仰摇和地铁进站，核验逐帧来源 |
 | 科普动效 | [月亮为什么有圆缺](references/lunar.md) | 从两份 NASA 月面数据生成交互页面、20 秒无声视频，再按帧对齐自己的普通话讲解 |
@@ -13,6 +14,8 @@
 | 商品特写 | [一杯咖啡](references/genre-study.md) | 扫描已有素材的内部切点和黑尾，重组五镜十二秒 |
 | 叙事和歌词 | [镜头设计](references/direction.md) · [剪辑衔接](references/continuity.md) | 按动作和情绪选择景别，处理实拍、动画与空镜的过渡 |
 | 工程交付 | [制作流程](references/production.md) · [剪辑工程互换](references/edit-bridge.md) | 复查镜头、音轨、帧率、颜色标记和素材重链 |
+
+![刻度 01 的两组镜头与三档条形灯功率对照](references/dial.jpg)
 
 ![纽约四景的十二个参考画面，馆藏来自美国国会图书馆](references/city.jpg)
 
