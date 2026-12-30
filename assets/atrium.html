@@ -1,0 +1,121 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>门外的光 · 建筑竖线练习</title>
+<style>
+*{box-sizing:border-box} body{background:#f6f3ea;color:#123334;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;margin:auto;max-width:1480px;padding:26px 4vw}main,header,section,footer{margin:0 auto 18px}header,.row,figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:2px solid;padding-bottom:13px}b{color:#b4401c}h1{font-size:clamp(24px,3vw,38px);letter-spacing:.03em;margin:0}p{margin:5px 0}small,footer,figcaption{font-size:14px}button,.button{border:1px solid #809390;font:inherit;padding:7px 13px;cursor:pointer;border-radius:6px;color:inherit;background:transparent;white-space:nowrap}button:hover,.button:hover{background:#e8e4d5}.fill{background:#103838;color:white}.fill:hover{background:#23625e}button:disabled{opacity:.4;cursor:not-allowed}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}figure{margin:0}figcaption{margin-bottom:7px;font-weight:600}canvas{width:100%;height:auto;display:block;background:#123334;max-height:65vh;object-fit:contain}#a{touch-action:none;cursor:crosshair}.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}input{accent-color:#b4401c}input[type=range]{width:100%;height:24px}.control{flex:1;min-width:200px}.stats{display:flex;gap:6px 28px;flex-wrap:wrap}.stats strong{display:block;font-variant-numeric:tabular-nums;font-size:23px}.stats span,footer{color:#47605e}.stats span{font-size:14px}.settings{border-top:1px solid #94a6a2;border-bottom:1px solid #94a6a2;padding:18px 0;gap:18px 32px}#warn{color:#b13610;font-weight:bold}#warn:empty{display:none}#file{max-width:20em;overflow-wrap:anywhere;font-size:14px}a{color:inherit}summary{cursor:pointer}#coords{font-variant-numeric:tabular-nums}label{cursor:pointer}
+@media(max-width:760px){body{padding:15px}.cols{grid-template-columns:1fr;gap:12px}.settings{padding:12px 0}small{font-size:13px}.stats strong{font-size:20px}header,section{margin-bottom:12px}.stats{gap:16px}.control{flex-basis:100%}button,.button{padding:7px 10px;font-size:14px}.tools{gap:6px}canvas{max-height:48vh}}
+</style>
+<header><div><small><b>门外的光　 /　建筑摄影</b></small><h1>柱子直了，还看得见什么？</h1></div>
+<div class="tools"><button id="reset">恢复示例</button><button id="open" class="fill">打开自己的截图</button><input hidden id="pick" type="file" accept="image/jpeg,image/png"></div></header>
+<main>
+<section class="row"><div>把四个圆点拖到两条实际竖直的边上。白框外的部分会被裁掉。</div><span id="file"></span></section>
+<section class="cols">
+<figure><figcaption><span>01　原图与保留范围</span><label><input id="shade" type="checkbox" checked> 显示裁切</label></figcaption><canvas id="a" aria-label="拖动左右参考线的端点"></canvas></figure>
+<figure><figcaption><span>02　校正取景</span><label><input id="lines" type="checkbox" checked> 对照竖线</label></figcaption><canvas id="b" aria-label="透视校正后预览"></canvas></figure>
+</section>
+<p id="warn" role="alert"></p><p id="tip" role="status"></p>
+<section class="settings row">
+<div class="control"><div class="row"><label for="strength">校正量　<b id="level"></b></label><div class="tools"><button data-v="0">原样</button><button data-v="55">55%</button><button data-v="100">拉直</button></div></div><input id="strength" type="range" min="0" max="100"></div>
+<div class="stats"><div><span>中心放大</span><strong id="z"></strong></div><div><span>保留面积</span><strong id="keep"></strong></div><div><span>两边水平偏差 · px</span><strong id="delta"></strong></div></div>
+</section>
+<section class="row"><div class="tools"><button id="undo">复位标线</button><button id="png">保存无辅助线 PNG</button><button class="fill" id="json">保存参数 JSON</button></div><small id="coords"></small></section>
+<div id="retry" hidden><small>若浏览器没有自动保存，可单独下载　<a id="againP" hidden>校正图 PNG</a>　<a id="againJ" hidden>参数 JSON</a></small></div>
+<footer><p>虚线从各线段的上端竖直向下。水平偏差按下端横坐标减上端计算，单位是原尺寸输出像素。面积按白框四边形计算。</p>
+<details><summary>如何把参数用到一段视频</summary>
+<p>选一张原尺寸的 PNG 或 JPEG，使用画面左右相隔较远的柱边。避开倾斜设计、树木和曲面。保存 JSON 后，运行 <code>python scripts/atrium_lines.py render clip.mp4 lines.json take01</code>。输出为无声画面，取新目录名。文件只在本机处理。</p>
+<p>仅适用于相机姿态、焦距及裁切保持一致的片段。请复查头、中、尾的第三条竖线。只在这两条边拉直，不能证明建筑比例已经还原。</p></details></footer></main>
+<script>
+'use strict';
+const demo=__STUDIO_DATA__;
+const $=id=>document.getElementById(id),A=$("a"),B=$("b"),cx=A.getContext("2d"),cy=B.getContext("2d");
+let img, cfg, original, name, raster, pixels, result, drag=-1, pending=false, serial=0;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),copy=obj=>JSON.parse(JSON.stringify(obj));
+function load(src,label,init){
+ const request=++serial,pic=new Image();
+ pic.onerror=()=>{if(request===serial)$("tip").textContent="无法读取这张图，当前仍是上一张图。请使用 PNG 或 JPEG。";if(src.startsWith("blob:"))URL.revokeObjectURL(src)};
+ pic.onload=()=>{
+  if(src.startsWith("blob:"))URL.revokeObjectURL(src);
+  if(request!==serial)return;
+  const w=pic.naturalWidth,h=pic.naturalHeight;
+  if(w*h>16777216||Math.min(w,h)<16||Math.max(w,h)>8192){$("tip").textContent="未切换，当前仍是上一张图。请使用不超过 16777216 像素且单边为 16 至 8192 像素的画面。";return}
+  img=pic;name=label;
+  original=init||{width:w,height:h,strength:55,points:[[.25,.2],[.25,.8],[.75,.2],[.75,.8]].map(([x,y])=>[Math.round((w-1)*x),Math.round((h-1)*y)])};
+  const f=Math.min(1,1280/w,1080/h);
+  A.width=B.width=Math.round(w*f);A.height=B.height=Math.round(h*f);
+  cx.drawImage(img,0,0,A.width,A.height);raster=cx.getImageData(0,0,A.width,A.height);
+  $("file").textContent=name+"　"+w+" × "+h;restore()
+ };pic.src=src
+}
+function clearLinks(){
+ for(const id of ["againP","againJ"]){const a=$(id);if(!a.hidden){URL.revokeObjectURL(a.href);a.removeAttribute("href");a.hidden=true}}
+ $("retry").hidden=true
+}
+function restore(){clearLinks();cfg=copy(original);$("strength").value=cfg.strength;drag=-1;
+ $("tip").textContent=name==="示例"?"":"初始两条线是平行的。先把四个圆点移到真实的柱边或窗框上，再看校正效果。";draw()}
+function solve(){
+ const {width:w,height:h,points:p,strength:t}=cfg,a=(w-1)/2,b=(h-1)/2;
+ function line([x,y],[u,v]){if(Math.abs(v-y)<.12*h)throw Error("拉开同侧圆点，至少跨过画高的 12%。");const m=(u-x)/(v-y);return [x-a-m*(y-b),m]}
+ const [l,sl]=line(p[0],p[1]),[r,sr]=line(p[2],p[3]);
+ if(r-l<.08*w)throw Error("左线应在右线左侧，两线在画面中部至少相距画宽的 8%。");
+ const k=(sr-sl)/(r-l)*t/100,s=sl*t/100-k*l,z=1+Math.abs(k)*b+Math.abs(s)*b/a;
+ if(Math.abs(k)*b>=.95||z>2.5)throw Error("透视过强，请减小校正量或检查标线。");
+ const out=p.map(([x,y])=>[a+z*((x-a)-s*(y-b))/(1+k*(y-b)),b+z*(y-b)/(1+k*(y-b))]);
+ const quad=[[-a,-b],[a,-b],[a,b],[-a,b]].map(([x,y])=>[a+(x+s*y)/(z-k*y),b+y/(z-k*y)]);
+ const area=Math.abs(quad.reduce((v,[x,y],i)=>v+x*quad[(i+1)%4][1]-y*quad[(i+1)%4][0],0))/(8*a*b);
+ return {a,b,k,s,z,out,quad,area}
+}
+function remap(raw,g,ctx){
+ const {width:w,height:h,data:src}=raw,{a,b,k,s,z}=g;
+ const image=ctx.createImageData(w,h),dst=image.data,fx=(w-1)/(2*a),fy=(h-1)/(2*b);
+ for(let j=0,o=0;j<h;j++){
+  const v=j/fy-b,d=z-k*v,Y=clamp((b+v/d)*fy,0,h-1),y0=Math.min(h-2,Math.floor(Y)),q=Y-y0;
+  for(let i=0;i<w;i++,o+=4){
+   const X=clamp((a+(i/fx-a+s*v)/d)*fx,0,w-1),x0=Math.min(w-2,Math.floor(X)),r=X-x0;
+   for(let c=0;c<3;c++){const h0=(y0*w+x0)*4+c,h1=h0+4*w;dst[o+c]=(1-q)*((1-r)*src[h0]+r*src[h0+4])+q*((1-r)*src[h1]+r*src[h1+4])}
+   dst[o+3]=255
+  }
+ }
+ return image
+}
+function xy([x,y]){return [x*(A.width-1)/(cfg.width-1)+.5,y*(A.height-1)/(cfg.height-1)+.5]}
+function guides(ctx,p,handles){
+ const scale=A.width/Math.min(A.clientWidth,A.clientHeight*A.width/A.height);
+ ctx.save();ctx.lineWidth=2*scale;ctx.shadowBlur=2*scale;ctx.shadowColor="#062020";
+ for(let i=0;i<4;i+=2){
+  let [u,v]=p.slice(i,i+2).sort((a,b)=>a[1]-b[1]).map(xy);
+  if(!handles){ctx.strokeStyle="#fff";ctx.setLineDash([4*scale,4*scale]);ctx.beginPath();ctx.moveTo(u[0],u[1]);ctx.lineTo(u[0],v[1]);ctx.stroke();ctx.setLineDash([])}
+  ctx.strokeStyle="#62ffdf";ctx.beginPath();ctx.moveTo(...u);ctx.lineTo(...v);ctx.stroke();
+  if(handles)for(let pt of [u,v]){ctx.fillStyle="#123334";ctx.beginPath();ctx.arc(...pt,6*scale,0,2*Math.PI);ctx.fill();ctx.stroke()}
+ }
+ ctx.restore()
+}
+function draw(){
+ pending=false;if(!img)return;
+ if(cfg.strength!==Number($("strength").value))clearLinks();cfg.strength=Number($("strength").value);$("level").textContent=cfg.strength+"%";
+ $("coords").textContent=cfg.points.map(p=>"("+p.join(", ")+")").join("  ");
+ cx.putImageData(raster,0,0);$("warn").textContent="";result=null;
+ try{
+  const g=solve();result=g;
+  if($("shade").checked){cx.save();cx.beginPath();cx.rect(0,0,A.width,A.height);const q=g.quad.map(xy);cx.moveTo(...q[0]);for(const v of q.slice(1))cx.lineTo(...v);cx.closePath();cx.fillStyle="#0614169e";cx.fill("evenodd");cx.lineWidth=2;cx.strokeStyle="white";cx.stroke();cx.restore()}
+  pixels=remap(raster,g,cy);cy.putImageData(pixels,0,0);if($("lines").checked)guides(cy,g.out,false);
+  $("z").textContent=g.z.toFixed(3)+"×";$("keep").textContent=(g.area*100).toFixed(2)+"%";
+  $("delta").textContent=[0,2].map(i=>{let [u,v]=g.out.slice(i,i+2).sort((a,b)=>a[1]-b[1]);return (Math.round((v[0]-u[0])*10)/10).toFixed(1)}).join(" / ")
+ }catch(e){result=null;cy.clearRect(0,0,B.width,B.height);$("warn").textContent=e.message;for(let id of ["z","keep","delta"])$(id).textContent="—"}
+ $("png").disabled=$("json").disabled=!result;guides(cx,cfg.points,true)
+}
+function schedule(){if(!pending){pending=true;requestAnimationFrame(draw)}}
+function pos(e){const r=A.getBoundingClientRect(),f=Math.min(r.width/A.width,r.height/A.height);return [(e.clientX-r.left-(r.width-A.width*f)/2)/f,(e.clientY-r.top-(r.height-A.height*f)/2)/f,f]}
+A.onpointerdown=e=>{if(!cfg||!e.isPrimary)return;const [x,y,f]=pos(e);let best=28;cfg.points.forEach((p,i)=>{let [a,b]=xy(p),d=Math.hypot(x-a,y-b)*f;if(d<best){best=d;drag=i}});if(drag>=0)A.setPointerCapture(e.pointerId)};
+A.onpointermove=e=>{if(drag<0||!e.isPrimary)return;const [x,y]=pos(e);clearLinks();$("tip").textContent="";cfg.points[drag]=[x,y].map((v,i)=>{let max=(i?cfg.height:cfg.width)-1;return clamp(Math.round((v-.5)*max/((i?A.height:A.width)-1)),0,max)});schedule()};
+A.onpointerup=A.onpointercancel=A.onlostpointercapture=()=>drag=-1;
+$("open").onclick=()=>$("pick").click();$("pick").onchange=e=>{const f=e.target.files[0];if(f)load(URL.createObjectURL(f),f.name);e.target.value=""};
+function reset(){load(demo.image,"示例",demo.config)}
+$("reset").onclick=reset;$("undo").onclick=()=>{if(img)restore()};
+document.querySelectorAll("[data-v]").forEach(el=>el.onclick=()=>{$("strength").value=el.dataset.v;draw()});
+for(let id of ["strength","lines","shade"])$(id).oninput=schedule;
+function save(blob,file){if(!blob){$("warn").textContent="图片导出失败。";return}let a=$(file.endsWith(".png")?"againP":"againJ");if(!a.hidden)URL.revokeObjectURL(a.href);
+ a.href=URL.createObjectURL(blob);a.download=file;a.hidden=false;$("retry").hidden=false;a.click()}
+$("json").onclick=()=>{draw();if(result)save(new Blob([JSON.stringify(cfg,null,2)],{type:"application/json"}),"lines.json")};
+$("png").onclick=()=>{draw();if(!result)return;let c=document.createElement("canvas");c.width=cfg.width;c.height=cfg.height;let x=c.getContext("2d");x.drawImage(img,0,0);x.putImageData(remap(x.getImageData(0,0,c.width,c.height),result,x),0,0);const revision=serial,key=JSON.stringify(cfg);c.toBlob(blob=>{if(serial===revision&&key===JSON.stringify(cfg))save(blob,"corrected.png")})};
+window.onresize=schedule;reset();
+</script></html>

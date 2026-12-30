@@ -1,0 +1,120 @@
+{
+  "title": "门外的光",
+  "frames": 624,
+  "fps": 24,
+  "size": [
+    720,
+    720
+  ],
+  "checked": "2026-12-30",
+  "license": "https://mixkit.co/license/modal/videoFree/",
+  "terms": "https://mixkit.co/terms/",
+  "sources": {
+    "22724": {
+      "title": "Side door of a gothic church in the dark",
+      "page": "https://mixkit.co/free-stock-video/side-door-of-a-gothic-church-in-the-dark-22724/",
+      "sha256": "0d91cf9d7862cbaa74c7e81670b13f844297aeeedc2c18eeb7e1cf57aaab9da1",
+      "full": 296,
+      "size": [
+        720,
+        1280
+      ]
+    },
+    "22717": {
+      "title": "Atrium inside a gothic church",
+      "page": "https://mixkit.co/free-stock-video/atrium-inside-a-gothic-church-22717/",
+      "sha256": "6908d4637758d01a518ce614b4c09470a93057162764fcefaf48ea7ce0e5bbce",
+      "full": 261,
+      "size": [
+        1280,
+        720
+      ]
+    },
+    "22723": {
+      "title": "Interior of a huge gothic church with large columns",
+      "page": "https://mixkit.co/free-stock-video/interior-of-a-huge-gothic-church-with-large-columns-22723/",
+      "sha256": "006531bf026583ffaed21a2bc93ca22db3597f099356db11be7722a4c9441497",
+      "full": 294,
+      "size": [
+        1280,
+        720
+      ]
+    },
+    "22712": {
+      "title": "Gothic church inside with colorful stained glass windows and a large chandelier",
+      "page": "https://mixkit.co/free-stock-video/gothic-church-inside-with-colorful-stained-glass-windows-and-a-22712/",
+      "sha256": "f762088370b95392101889c16a8b5564532813af7c315975b0d4c5ab1f903639",
+      "full": 334,
+      "size": [
+        1280,
+        720
+      ]
+    },
+    "22707": {
+      "title": "Old cathedral, looking closely at the top",
+      "page": "https://mixkit.co/free-stock-video/old-cathedral-looking-closely-at-the-top-22707/",
+      "sha256": "d3132020d2142134f52ab95db5cb4d3061eb77fd70eed6769bf0c6f951dfc520",
+      "full": 209,
+      "size": [
+        1280,
+        720
+      ]
+    }
+  },
+  "shots": [
+    {
+      "title": "门口的两人",
+      "src": "22724",
+      "n": 0,
+      "count": 100,
+      "f": 0,
+      "x": 0,
+      "y": 332
+    },
+    {
+      "title": "庭院的木门",
+      "src": "22717",
+      "n": 100,
+      "count": 120,
+      "f": 85,
+      "x": 181,
+      "y": 0
+    },
+    {
+      "title": "彩窗前的吊灯",
+      "src": "22723",
+      "n": 220,
+      "count": 88,
+      "f": 42,
+      "x": 298,
+      "y": 0
+    },
+    {
+      "title": "从吊灯到拱顶",
+      "src": "22712",
+      "n": 308,
+      "count": 108,
+      "f": 164,
+      "x": 244,
+      "y": 0
+    },
+    {
+      "title": "灰天下的尖顶",
+      "src": "22707",
+      "n": 416,
+      "count": 72,
+      "f": 48,
+      "x": 343,
+      "y": 0
+    },
+    {
+      "title": "门口空下来",
+      "src": "22724",
+      "n": 488,
+      "count": 136,
+      "f": 160,
+      "x": 0,
+      "y": 332
+    }
+  ]
+}

@@ -6,6 +6,7 @@
 
 | 想学什么 | 入口 | 实际能做什么 |
 |---|---|---|
+| 建筑和室内摄影 | [门外的光](references/atrium.md) · [六镜](references/atrium.jpg) · [双画面视频](references/atrium-camera.mp4) · [校正对照](references/atrium-lines.jpg) | 比较推进、变焦、横移、仰摇与镜头偏移。直接试[三维机位](assets/atrium.blend)，或用自己的楼房截图标两条竖线，量出实际取景损失 |
 | 气象与地图动画 | [慢下来的风眼](references/drift.md) · [时间对照](references/drift.jpg) · [卫星机位](references/drift-eye.jpg) | 用卫星图和 15 条历史路径记录制作 34 秒竖片、离线地图和两种机位对照。用[时间表工具](scripts/drift_timing.py)处理自己的 UTC 事件 |
 | 运动变速 | [林间一跃](references/ramp.md) · [六镜实拍](references/ramp.jpg) · [侧面腾空](references/ramp-speed.jpg) | 保持切点和关键动作不动，比较三种速度分配，按源帧重排拟音。也能用[自己的片段](scripts/ramp_own.py) |
 | 自然纪录片 | [借一阵风](references/wing.md) · [三镜观察](references/wing.jpg) · [竖屏对照](references/wing-frame.jpg) | 用枝头、滑翔、群飞三段独立实拍练习取景，拖动裁框调整跟拍，也能[换自己的视频](scripts/wing_own.py) |
@@ -25,6 +26,19 @@
 ![纽约四景的十二个参考画面，馆藏来自美国国会图书馆](references/city.jpg)
 
 ![月相动画的八个参考位置。处理自 NASA SVS 的 CGI Moon Kit，LRO / LROC / LOLA 及 ASU 数据](references/lunar.jpg)
+
+## 同一扇门，五种机位
+
+![门洞同样大小，近柱会留在什么位置](references/atrium-camera.jpg)
+
+打开[双画面对照](references/atrium-camera.mp4)看门边的柱子，或用 Blender 5 打开[可编辑柱廊](assets/atrium.blend)。要试自己的镜头，在仓库根目录用 Python 3.10 以上生成离线页面。
+
+~~~powershell
+python -m pip install numpy opencv-python
+python -B scripts/atrium_lines.py desk columns.html
+~~~
+
+打开 columns.html，先点“拉直”，再看画面上方少了哪些横梁。可导入自己的截图，沿柱边拖动四个圆点，导出校正图与参数。完整操作、实拍剪口与渲染命令见[门外的光](references/atrium.md)。
 
 ## 用离线地图比较两种机位
 
