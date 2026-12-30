@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一库入袋 · 回放室</title>
+<style>
+*{box-sizing:border-box}body{background:#09151e;color:#f5f5ed;margin:auto;max-width:1480px;font:16px/1.55 "Microsoft YaHei",system-ui,sans-serif;padding:25px 3.4vw 55px}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(30px,3vw,46px);letter-spacing:.06em}h2{font-size:22px}small,footer{font-size:14px;color:#a9bdc6}strong,output{color:#ffca55}output,b{font-variant-numeric:tabular-nums}b{color:#92e6d6}
+header,nav,.bar,figcaption{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}nav{gap:6px}
+header{padding-bottom:18px;border-bottom:1px solid #30505a;margin-bottom:19px}
+button{font:inherit;line-height:1.4;border-radius:7px;border:1px solid #3d5b69;background:#102a38;color:#ecf7f5;padding:9px 15px;cursor:pointer}
+button:hover,button:focus-visible{outline:1px solid #a1f5e7}button[aria-pressed=true]{border-color:#70d3c6;color:#92e6d6;background:#17444b}button.primary{background:#ffca55;border-color:#ffca55;color:#08141c;font-weight:bold}
+#chapters{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:20px}#chapters button{text-align:left;display:flex;justify-content:space-between;align-items:center;gap:5px}#chapters small{font-family:Consolas,monospace}
+main{display:grid;grid-template-columns:minmax(0,1.89fr) minmax(300px,1fr);gap:25px}
+video{display:block;width:100%;aspect-ratio:16/9;background:#06121b;margin:10px 0 14px;border-radius:5px}
+#topic{padding:12px 0 9px;border-top:1px solid #30505a}#story{color:#cae1e6;margin:6px 0 14px}
+#seek{width:100%;accent-color:#ffca55;cursor:pointer;margin:12px 0;height:24px}
+section{margin-top:28px;border-top:1px solid #30505a;padding-top:22px}
+#pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+canvas{display:block;width:100%;margin-top:6px;border-radius:4px}#metric{font-size:21px}footer{border-top:1px solid #30505a;padding:15px 0;margin-top:20px}
+summary{color:#90e0ce;cursor:pointer}details p{margin:10px 0}p{overflow-wrap:anywhere}
+@media(max-width:840px){body{padding:15px}main{grid-template-columns:minmax(0,1fr);gap:15px}#chapters{grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}button{font-size:14px;padding:8px 10px}#chapters button{padding:6px 10px}.bar{gap:6px}#pair{grid-template-columns:1fr}header{margin-bottom:12px}h2{font-size:19px}section{margin-top:15px}}
+</style></head><body>
+<header><div><small>三维台球　 /　 原速与回放　 /　 16 秒</small><h1>一库入袋</h1></div>
+<nav><button id="play" class="primary">从头播放成片</button><button id="lock">按同一时刻对照</button></nav></header>
+<div id="chapters" aria-label="暂停在一个动作"></div>
+<main><div><figure><figcaption><b id="aName">慢放机位</b><output id="aTime"></output></figcaption>
+<video id="main" playsinline preload="auto" aria-label="成片与慢放"></video></figure>
+<div class="bar"><nav><button id="resume">继续播放</button><button id="prev">前一帧</button><button id="next">后一帧</button></nav><output id="offset"></output></div>
+<input type="range" id="seek" aria-label="选择成片帧" min="0" max="479" step="1" value="198">
+<small id="msg">拖动到任一帧。另一格显示相同或最近时刻的另一个角度。</small></div>
+<aside><figure><figcaption><b id="bName">俯拍机位</b><output id="bTime"></output></figcaption>
+<video id="other" playsinline muted preload="auto" aria-label="另一个角度，无声"></video></figure>
+<div id="topic"><h2 id="head"></h2><p id="story"></p></div>
+<small>F 是每秒 120 个时刻的模拟帧号，N 是每秒 30 帧的成片帧号。两个画面均来自同一支成片。逐帧暂停时按浏览器的解码能力定位。</small></aside></main>
+<section>
+<div class="bar"><h2>换机位后，黄球去了哪里？</h2><nav><button id="bc" aria-pressed="true">碰球 → 碰库</button><button id="cd" aria-pressed="false">碰库 → 入袋</button></nav></div>
+<div class="bar" style="margin-top:15px"><nav><button id="raw" aria-pressed="false">调整前</button><button id="fixed" aria-pressed="true">调整后</button></nav>
+<strong id="metric"></strong><button id="gotoCut">在成片重看切点</button></div>
+<div id="pair"><figure><figcaption id="cap0"></figcaption><canvas id="out0" width="640" height="360"></canvas></figure>
+<figure><figcaption id="cap1"></figcaption><canvas id="out1" width="640" height="360"></canvas></figure></div>
+<p>看两帧中的圆圈。先找球，再看远处的球台边缘。上方数值用三维球心投影到 1280 × 720 画面计算，包含相隔 1/120 秒的运动。调整仅改变虚拟相机位置。</p>
+</section><footer><details><summary>怎样判断两路画面有没有对齐</summary>
+<p>点“碰球”，此时俯拍 N42 和回放 N198 同为 F168。再点“后一帧”，新出现的 F169 在俯拍中没有对应画面。网页取最近的一张并显示时间差，恰好居中时取早一张。影片开头还没出杆、末尾超出回放范围时，另一格显示边界帧并注明超出范围。</p>
+<p>点“按同一时刻对照”会暂停并跳到两路都保留的最近时刻，主画面切到回放。正常播放时，另一格只在暂停后更新。预览受视频解码和设备性能影响，精确记录以逐帧表为准。本片为原创模拟和合成拟音，无真实比赛或裁判判定。</p></details></footer>
+<script>
+'use strict';
+const data=__STUDIO_DATA__;
+const $=x=>document.getElementById(x),v=$('main'),o=$('other'),q=$('seek');
+const bytes=Uint8Array.from(atob(data.movie),s=>s.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
+const anchors=[120,168,264,496],titles=['出杆','碰球','碰库','入袋'],comments=[
+'看杆头离开白球后，白球向哪个方向运动。俯拍先交代袋口，低机位再看击点。',
+'先看黄球什么时候动，再看白球向哪边偏。低角度中球影可能提前重叠，暂停一帧不能证明碰撞顺序。',
+'黄球在中袋右边碰到长库。先对照俯拍的折线，再在近景逐帧寻找离开库边的第一刻。',
+'把袋口边沿当成固定参照。相机在落袋前收住，球继续向前。看看从越过边沿到完全消失隔了多少帧。'];
+const C=(x,a,b)=>Math.max(a,Math.min(x,b)),src=n=>n<150?n*4:n<346?n-30:316+2*(n-346),replay=f=>f<316?f+30:346+(f-316)/2,nearest=x=>Math.ceil(x-.5);
+const cam=n=>n<150?'A':n<234?'B':n<346?'C':'D';
+const stamp=n=>'N'+n+'  /  F'+src(n);
+let now=198,seen=-1,cut=0,trim=1;
+const chapters=titles.map((s,i)=>{let b=document.createElement('button');b.innerHTML='<span>0'+(i+1)+'　'+s+'</span><small>F'+anchors[i]+'</small>';b.onclick=()=>pauseAt(replay(anchors[i]));$('chapters').append(b);return b});
+function describe(n,swap){
+ now=C(n,0,479);n=now;q.value=n;
+ const f=src(n),b=n<150?replay(C(f,120,582)):nearest(f/4),diff=src(b)-f;
+ $('aName').textContent=cam(n)+' 机位　'+(n<150?'原速':n<346?'0.25× 回放':'0.5× 回放');
+ $('aTime').textContent=stamp(n);
+ if(swap){
+  o.currentTime=(b+.3)/30;$('bName').textContent=cam(b)+' 机位　'+(b<150?'俯拍':'回放');$('bTime').textContent=stamp(b);
+  $('offset').textContent=(f<120||f>582?'超出回放范围　':diff===0?'同一时刻　':'另一格时间差　')+(diff>0?'+':'')+(diff/120*1000).toFixed(2)+' ms'
+ }else $('offset').textContent='暂停后更新另一格';
+ const i=anchors.map(x=>Math.abs(f-x)).reduce((a,dist,k)=>dist<Math.abs(f-anchors[a])?k:a,0);
+ if(i!==seen){$('head').textContent=titles[i];$('story').textContent=comments[i];seen=i}
+ chapters.forEach((b,k)=>b.setAttribute('aria-pressed',f===anchors[k]?'true':'false'))
+}
+function pauseAt(n){n=C(n,0,479);v.pause();v.currentTime=(n+.30)/30;describe(n,true)}
+function follow(){if(!v.seeking)describe(Math.floor(v.currentTime*30+.0001),v.paused)}
+v.onplay=()=>{$('resume').textContent='暂停';v.controls=true};
+v.onpause=()=>{$('resume').textContent='继续播放';v.controls=false;follow()};
+$('resume').onclick=()=>{if(v.paused)v.play();else v.pause()};
+
+v.onseeked=follow;v.ontimeupdate=()=>{if(!v.paused)follow()};
+q.oninput=()=>pauseAt(Number(q.value));
+$('prev').onclick=()=>pauseAt(now-1);$('next').onclick=()=>pauseAt(now+1);
+$('play').onclick=()=>{v.currentTime=0;v.play()};
+$('lock').onclick=()=>pauseAt(replay(C(4*nearest(src(now)/4),120,580)));
+const pics=data.images.map(s=>{const img=new Image();img.src='data:image/jpeg;base64,'+s;return img});
+function draw(){
+ const i=cut*2+trim,r=data.cuts[i];$('metric').textContent='球心位移　'+r.separation_px.toFixed(2)+' px';
+ for(const [id,ok] of [['raw',!trim],['fixed',trim],['bc',!cut],['cd',cut]])$(id).setAttribute('aria-pressed',ok?'true':'false');
+ [r.last,r.first].forEach((p,j)=>{
+ const ctx=$('out'+j).getContext('2d');ctx.drawImage(pics[2*i+j],0,0,640,360);
+ ctx.strokeStyle=trim?'#83ffe9':'#ffca55';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p[0]/2,p[1]/2,44,0,Math.PI*2);ctx.stroke();
+ $('cap'+j).textContent=(j?'切入　':'切出　')+stamp(r.cut-1+j)
+ })
+}
+$('bc').onclick=()=>{cut=0;draw()};$('cd').onclick=()=>{cut=1;draw()};
+$('raw').onclick=()=>{trim=0;draw()};$('fixed').onclick=()=>{trim=1;draw()};
+$('gotoCut').onclick=()=>{pauseAt(cut?345:233);v.scrollIntoView({block:'center'})};
+Promise.all(pics.map(p=>p.decode())).then(draw);
+function load(x){return new Promise((resolve,reject)=>{x.onloadedmetadata=resolve;x.onerror=reject;x.src=url})}
+Promise.all([load(v),load(o)]).then(()=>pauseAt(198)).catch(()=>{$('msg').textContent='浏览器未能解码视频，请使用支持 H.264 的浏览器。'});
+</script></body></html>

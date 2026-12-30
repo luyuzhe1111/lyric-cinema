@@ -6,6 +6,7 @@
 
 | 想学什么 | 入口 | 实际能做什么 |
 |---|---|---|
+| 台球与赛事回放 | [一库入袋](references/cushion.md) · [16 秒成片](references/cushion.mp4) · [可编辑球台](assets/cushion.blend) · [两组切点](references/cushion-cuts.jpg) | 看同一杆球的俯拍与慢放，比较切换机位时的球心位移。也能导入自己的帧号表检验同步 |
 | 水下摄影与调色 | [光从哪边来](references/depth.md) · [跟拍四帧](references/depth-camera.jpg) · [三栏对照](references/depth.jpg) | 观察背景位移，比较六镜的调色与拟音。可导入自己的截图、导出 33³ LUT 或处理一段视频 |
 | 剪纸定格 | [借一点光](references/paper.md) · [12 秒短片](references/paper.mp4) · [打印纸样](assets/paper-fox.svg) | 学习关节、叠影和多层横移，用摄影表安排停顿，也能检查和渲染自己的照片 |
 | 建筑和室内摄影 | [门外的光](references/atrium.md) · [六镜](references/atrium.jpg) · [双画面视频](references/atrium-camera.mp4) · [校正对照](references/atrium-lines.jpg) | 比较推进、变焦、横移、仰摇与镜头偏移。直接试[三维机位](assets/atrium.blend)，或用自己的楼房截图标两条竖线，量出实际取景损失 |
@@ -28,6 +29,16 @@
 ![纽约四景的十二个参考画面，馆藏来自美国国会图书馆](references/city.jpg)
 
 ![月相动画的八个参考位置。处理自 NASA SVS 的 CGI Moon Kit，LRO / LROC / LOLA 及 ASU 数据](references/lunar.jpg)
+
+## 同一杆球，换个位置再看一次
+
+[看四组原速与回放的画面](references/cushion.jpg)。在仓库根目录运行下面三行，打开 replay.html。点“碰球”再点“后一帧”，看两路画面能否保持同步。第二条练习命令会生成 sync/checks.csv，内含一处刻意放错的三机标记。详见[分镜、渲染与对时教程](references/cushion.md)。
+
+~~~powershell
+python -m pip install pillow
+python -B scripts/cushion_lab.py replay.html
+python -B scripts/cushion_sync.py references/cushion-sync.csv sync
+~~~
 
 ## 为什么海水不必调成灰色
 
