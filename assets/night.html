@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>车灯留下多久 · 城市夜景实验</title>
+<style>
+:root{color-scheme:dark;--bg:#080f19;--panel:#101d2c;--line:#2a3b50;--soft:#a0b4c9;--cyan:#70e2de;--amber:#ffbe6c;--text:#f4f7fc;--mono:"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(860px 420px at 16% 0%,#14284088,transparent),var(--bg);color:var(--text);font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1184px,95%);margin:0 auto;padding:23px 0 35px}
+h1,h2,figure,p{margin:0}
+h1{font-size:clamp(24px,3vw,35px);letter-spacing:.07em;line-height:1.32;font-weight:620}
+h2{font-size:15px;font-weight:600}
+header,.head,.bar,.pair,.nav,.top,figcaption,.pixel,.unit,.status{display:flex;align-items:center}
+header,.bar,figcaption,.top,.pixel,.unit,.status{justify-content:space-between}
+header,.bar{flex-wrap:wrap;gap:13px}
+.head{gap:16px;min-width:0}
+.head svg{width:52px;height:52px;flex:none}
+#title{color:var(--soft);font-size:13px;overflow-wrap:anywhere;line-height:1.4;margin-top:4px}
+.pair,.nav{gap:8px}
+button,input{font:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#1b2b3f;color:var(--text);border:1px solid #374b62;border-radius:9px;font-size:14px;cursor:pointer;padding:8px 14px;min-height:40px;white-space:nowrap;line-height:1.4}
+button:hover:not(:disabled){border-color:var(--cyan)}
+button:disabled,input:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+button svg{width:16px;height:16px}
+#save,#play{font-weight:620;border-color:transparent;color:#12171d}
+#save{background:var(--amber)}
+#play{background:var(--cyan);min-width:98px;gap:10px}
+#save:hover,#play:hover{filter:brightness(1.11)}
+#symbol{width:13px;line-height:1;display:inline-block;font:12px var(--mono)}
+#notice{padding:10px 12px;color:var(--amber);border:1px solid var(--line);border-radius:9px;margin-top:12px}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 12px}
+figure{background:#0e1a28;border-radius:13px;overflow:hidden;border:1px solid var(--line);--accent:var(--cyan)}
+figure:last-child{--accent:var(--amber)}
+figcaption,.pixel{padding:9px 14px;gap:5px}
+figcaption{color:var(--accent);font-size:15px;font-weight:620}
+figcaption span:first-child::before{display:inline-block;content:'';width:8px;height:8px;background:var(--accent);border-radius:50%;margin-right:10px;vertical-align:2px}
+figcaption output{color:var(--text);font:14px var(--mono)}
+.image{background:#04080d;position:relative;cursor:crosshair}
+canvas{display:block;width:100%;height:auto;aspect-ratio:var(--ratio,16 / 9)}
+.aim{position:absolute;display:none;width:15px;height:15px;border:1px solid var(--accent);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #0008,inset 0 0 0 1px #0008;pointer-events:none}
+.pixel{font-size:12px;flex-wrap:wrap;color:var(--soft);min-height:36px}
+.pixel output{font:13px var(--mono);color:var(--accent)}
+.pixel i{display:inline-block;margin-right:7px;width:11px;height:11px;border:1px solid #fff8;border-radius:3px;vertical-align:-1px}
+section{border:1px solid var(--line);background:var(--panel);border-radius:14px}
+#transport{padding:13px 19px}
+#rate{color:var(--soft);font:13px var(--mono)}
+#readout{font-size:14px;color:var(--text);font-family:var(--mono)}
+#scrub{width:100%;margin:5px 0 0}
+input[type=range]{accent-color:var(--amber);display:block;cursor:pointer;width:100%;height:22px;margin:10px 0 6px}
+#strip{height:14px;cursor:pointer;touch-action:pan-y;aspect-ratio:auto}
+.status{font-size:13px;color:var(--soft);gap:8px;flex-wrap:wrap;margin-top:5px}
+#range{color:var(--amber)}
+.status b{font-weight:500;color:var(--cyan)}
+.controls{display:grid;grid-template-columns:1.38fr 1fr 1fr;gap:12px;margin-top:12px}
+.controls section{padding:16px 19px;min-width:0}
+.top{gap:8px;font-size:15px;font-weight:600}
+.top output{font-size:14px;color:var(--amber)}
+#modes{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:11px 0 10px}
+#modes button{padding:7px 3px;font-size:14px}
+#modes button[aria-pressed=true]{border-color:var(--amber);color:#ffcb8a;background:#382c22}
+small,.info{display:block;font-size:13px;color:var(--soft);overflow-wrap:anywhere}
+.unit{color:#c8d9eb;font-size:13px;margin:5px 0 9px;gap:6px}
+.unit span:last-child{color:var(--cyan)}
+#hint{color:var(--soft)}
+#modeTag{font-size:12px;color:var(--cyan)}
+details{margin-top:14px;padding:0 4px}
+summary{font-size:14px;color:#c4d5e7;cursor:pointer}
+details p{color:var(--soft);font-size:14px;margin-top:10px}
+details b{color:var(--text)}
+#notice.problem{background:#391f28;color:#ffd1d6}
+#msg{font-size:13px;color:var(--cyan);padding-top:5px}
+@media(max-width:1050px){.controls{grid-template-columns:1fr 1fr}.controls section:first-child{grid-column:1/-1;padding:13px 16px}#modes{margin:7px 0}.views{gap:9px}#rate{font-size:12px}}
+@media(max-width:765px){main{width:96%;padding:15px 0 24px}.views{gap:6px;margin:13px 0 8px}header{gap:11px}.head{gap:9px}.head svg{width:43px;height:43px}#title{font-size:12px}button{font-size:13px;padding:7px 11px;min-height:38px}.pixel,figcaption{padding:6px 8px}.pixel{font-size:11px}.pixel output,figcaption output{font-size:12px}figcaption{font-size:13px}figcaption span:first-child::before{width:6px;height:6px;margin-right:6px}#rate{display:none}#transport,.controls section{padding:12px}.controls{gap:7px;margin-top:7px}.bar{gap:6px}#readout{font-size:13px}#play{min-width:80px}.status,.unit{font-size:12px}.status{gap:4px}.controls .top{flex-wrap:wrap;font-size:14px;gap:3px}.top output,.info,small,.unit{font-size:12px}.unit{flex-wrap:wrap}.pair,.nav{gap:6px}}
+@media(max-width:555px){.views figure{border-radius:9px}.pixel{gap:3px}.pixel span{width:100%;overflow-wrap:anywhere}.pixel output{font-size:11px}.pixel i{margin-right:3px}.controls .top{font-size:13px}#modes{gap:3px}#modes button{white-space:normal;font-size:12px;padding:6px 2px}.controls section:first-child,.controls section,#transport{padding:10px}.head{max-width:100%}.nav{width:100%}#play{flex:1}#readout{font-size:12px}#rate{display:block;font-size:11px}.bar{row-gap:9px}figcaption span:first-child::before{display:none}figcaption{font-size:12px}#hint{display:none}.head svg{width:37px;height:37px}#msg{font-size:12px}#title{font-size:11px}.unit{line-height:1.35}.status{font-size:11px}.unit span:first-child{width:100%}.top output{font-size:13px}button{min-height:41px}.pair{flex-grow:1}#save{flex:1}.image .aim{width:11px;height:11px}.bar .nav button{padding:8px 10px}}
+@media(max-width:355px){#modeTag{display:none}.pixel,figcaption{padding:5px 6px}.top{flex-direction:column;align-items:flex-start}.controls section{padding:9px}.unit{font-size:11px}#rate{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="head">
+    <svg aria-hidden="true" viewBox="0 0 54 54" fill="none">
+      <rect x="1" y="1" width="52" height="52" rx="15" fill="#10273a" stroke="#385268"/>
+      <g stroke-linecap="round" stroke-width="2.6">
+        <path stroke="#ffbd70" d="M10 42 Q13 29 31 24 T37 10 M18 42 Q21 31 34 26 T42 12"/>
+        <path stroke="#6ce4de" d="M29 42 Q30 35 40 31 M38 42 L43 37"/>
+        <path stroke="#6ce4de" d="M11 19 V14 M18 18 V9 M25 15 V12"/>
+      </g>
+    </svg>
+    <div><h1>车灯留下多久</h1><p id="title">城市夜景实验</p></div>
+  </div>
+  <div class="pair"><button id="reset">重置</button>
+    <button id="save"><svg viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v9m-4-4 4 4 4-4M2 12v3h14v-3"/></svg>导出参数</button>
+  </div>
+</header>
+<p id="notice" role="status">正在读取内嵌帧…</p>
+<div class="views">
+  <figure>
+    <figcaption><span>当前原帧</span><output id="src">F—</output></figcaption>
+    <div class="image"><canvas id="raw" aria-label="当前源帧，可点击图像取样"></canvas><div class="aim"></div></div>
+    <div class="pixel"><span id="where">点击画面取色</span><output id="read0"></output></div>
+  </figure>
+  <figure>
+    <figcaption><span id="effect">处理结果</span><output id="dst">N—</output></figcaption>
+    <div class="image"><canvas id="result" aria-label="处理结果，可点击图像取样"></canvas><div class="aim"></div></div>
+    <div class="pixel"><span id="sample">同一点取色</span><output id="read1"></output></div>
+  </figure>
+</div>
+<section id="transport" aria-label="逐帧与时间范围">
+  <div class="bar">
+    <div class="nav"><button id="play"><span id="symbol" aria-hidden="true">▶</span><span id="playName">循环播放</span></button>
+      <button id="prev">前一帧</button><button id="next">后一帧</button></div>
+    <span id="rate"></span><output id="readout"></output>
+  </div>
+  <input type="range" id="scrub" min="0" max="1" value="0" step="1" aria-label="输出帧号">
+  <canvas id="strip" aria-label="源帧条，琥珀色为已取用帧，青色为当前帧"></canvas>
+  <div class="status"><span id="range"></span><span><b>青色</b> 当前帧　琥珀色为窗口内旧帧</span></div>
+</section>
+<div class="controls">
+  <section>
+    <div class="top"><h2>怎样合成</h2><span id="modeTag">比较同一帧</span></div>
+    <div id="modes" role="group" aria-label="合成方式">
+      <button data-mode="single">单帧抽取</button>
+      <button data-mode="code">码值均值</button>
+      <button data-mode="light">线性均值</button>
+      <button data-mode="peak">逐点择亮</button>
+    </div>
+    <p class="info" id="method"></p>
+  </section>
+  <section>
+    <label class="top" for="window">窗口长度<output id="windowValue"></output></label>
+    <input id="window" type="range" min="1" max="16" value="6" step="1">
+    <div class="unit"><span>首末采样间距</span><span id="span"></span></div>
+    <p class="info" id="actual"></p>
+  </section>
+  <section>
+    <label class="top" for="step">取帧步长<output id="stepValue"></output></label>
+    <input id="step" type="range" min="1" max="8" value="3" step="1">
+    <div class="unit"><span>源帧前进时间</span><span id="advance"></span></div>
+    <p class="info" id="relation"></p>
+  </section>
+</div>
+<p id="msg" role="status"></p>
+<details>
+  <summary>读帧、测颜色与导出</summary>
+  <p><b>先停在同一输出帧。</b> 调整模式，看车灯的亮度和车身边界。点任一图像，两个取样圈会对齐到同一处，分别读出红、绿、蓝三个 8 位码值。再次点同一像素或重置可清除。选点只影响预览。</p>
+  <p><b>F 是源帧，N 是输出帧。</b> 输出第 N 帧对应片段首帧加 N 乘步长。每个窗口从该处向过去取连续帧，片头不足时只使用已有帧。调整步长会选最接近原位置的输出帧。亮条覆盖实际参与的帧。循环回到片头时，前一轮片尾不会加入窗口。</p>
+  <p><b>分清步长和窗口。</b> 步长 3、窗口 6 时，每次前进 3 帧，满窗口用 6 张相邻画面。首尾两张的采样位置相差 5 个帧间隔。这个时间无法代表原始快门时长。增大窗口可以拉长亮迹，也会把移动的车身叠在一起。切换机位前应截断窗口。</p>
+  <p><b>看亮部如何保留。</b> 线性均值先按 BT.709 近似反解再平均，最后重新编码。择亮使用同一反解结果，按 0.2126、0.7152、0.0722 对红、绿、蓝加权。每个像素保留最亮一刻的完整颜色，亮度相同用较新的帧。处理范围限于当前片段。预览缩放、压缩和浏览器解码都可能改变数值，最终以原文件渲染为准。</p>
+  <p><b>离线练习。</b> 空格播放或暂停，方向键逐个输出帧移动。处理速度受设备限制，播放中可能跳过显示帧。精确比较时请暂停。导出 night.json 只记录合成模式、窗口长度、步长。页面不含声音，不会联网。</p>
+</details>
+</main>
+<script>
+'use strict';
+const data=__STUDIO_DATA__;
+
+const $=id=>document.getElementById(id),txt=(id,s)=>{$(id).textContent=s};
+const choices={
+ single:['单帧抽取','只显示当前帧。先看清车头和尾灯，再比较叠加后丢失了什么。'],
+ code:['码值均值','直接平均红绿蓝的 8 位码值。看细小的亮点经过暗部后还剩多亮。'],
+ light:['线性均值','按 BT.709 近似换算到线性光，再平均并编码。观察灯带和暗部的差异。'],
+ peak:['逐点择亮','逐像素比较线性相对亮度，整组保留最亮一刻的 RGB。可看见多时刻亮迹。']
+};
+const {width:W,height:H,start:F,images,preset}=data;
+const ratio=String(data.fps).split('/').map(Number),fps=ratio[0]/(ratio[1]??1);
+const count=images.length,seq=new Array(count),min=Math.min,max=Math.max;
+let cfg={...preset},i=0,ready=false,playID=null,point=null,rawCtx,resultCtx,temp;
+const last=()=>Math.floor((count-1)/cfg.step);
+const sourceIndex=()=>i*cfg.step;
+const length=()=>cfg.mode==='single'?1:min(cfg.window,sourceIndex()+1);
+const ms=n=>(n/fps*1000).toFixed(2)+' ms';
+const lut=Float64Array.from({length:256},(_,k)=>{
+  const u=k/255;
+  return u<.081?u/4.5:((u+.099)/1.099)**(1/.45)
+});
+function encode(x){return Math.round(255*(x<.018?4.5*x:1.099*x**.45-.099))}
+function compose(frames,mode,out){
+  const n=frames.length;
+  if(n===1||mode==='single'){out.set(frames[n-1]);return}
+  if(mode==='peak'){
+    for(let p=0;p<out.length;p+=4){
+      let best=-1,winner=0;
+      for(let j=0;j<n;j++){
+        const a=frames[j];
+        const y=.2126*lut[a[p]]+.7152*lut[a[p+1]]+.0722*lut[a[p+2]];
+        if(y>=best){best=y;winner=j}
+      }
+      const a=frames[winner];
+      out[p]=a[p];out[p+1]=a[p+1];out[p+2]=a[p+2];out[p+3]=255;
+    }
+    return
+  }
+  const linear=mode==='light';
+  for(let p=0;p<out.length;p+=4){
+    let r=0,g=0,b=0;
+    if(linear){
+      for(let j=0;j<n;j++){
+        const a=frames[j];r+=lut[a[p]];g+=lut[a[p+1]];b+=lut[a[p+2]]
+      }
+      out[p]=encode(r/n);out[p+1]=encode(g/n);out[p+2]=encode(b/n);
+    }else{
+      for(let j=0;j<n;j++){
+        const a=frames[j];r+=a[p];g+=a[p+1];b+=a[p+2]
+      }
+      out[p]=Math.round(r/n);out[p+1]=Math.round(g/n);out[p+2]=Math.round(b/n)
+    }
+    out[p+3]=255
+  }
+}
+function pick(){
+  if(!ready)return;
+  const [x,y]=point||[Math.floor(W/2),Math.floor(H/2)],p=(y*W+x)*4;
+  for(const aim of document.querySelectorAll('.aim')){
+    aim.style.left=(x+.5)/W*100+'%';aim.style.top=(y+.5)/H*100+'%';
+    aim.style.display=point?'block':'none'
+  }
+  txt('where',point?'像素 ('+x+', '+y+')':'点击画面取色');
+  txt('sample',point?'同一坐标 RGB':'中心像素 RGB');
+  for(const [id,buf] of [['read0',seq[sourceIndex()]],['read1',temp.data]]){
+    const c=buf.slice(p,p+3),swatch=document.createElement('i');
+    swatch.style.backgroundColor='rgb('+c.join(',')+')';
+    $(id).replaceChildren(swatch,c.join(' · '))
+  }
+}
+function strip(){
+  const cv=$('strip'),scale=window.devicePixelRatio||1;
+  const width=Math.round(cv.clientWidth*scale),height=Math.round(14*scale);
+  if(cv.width!==width||cv.height!==height){cv.width=width;cv.height=height}
+  const ctx=cv.getContext('2d'),loc=sourceIndex(),low=loc-length()+1;
+  ctx.clearRect(0,0,width,height);
+  for(let k=0;k<count;k++){
+    const a=Math.round(k*width/count),b=Math.round((k+1)*width/count),used=k>=low&&k<=loc;
+    const top=used?0:k%cfg.step===0?height*.25:height*.48;
+    ctx.fillStyle=k===loc?'#70e2de':used?'#ffbe6c':k%cfg.step===0?'#536a85':'#304155';
+    ctx.fillRect(a,Math.round(top),max(1,b-a-max(1,Math.round(scale))),height)
+  }
+}
+function view(){
+  if(!ready)return;
+  const f=sourceIndex(),n=length(),a=f-n+1;
+  const mode=cfg.mode,single=mode==='single';
+  compose(seq.slice(a,f+1),mode,temp.data);
+  rawCtx.putImageData(new ImageData(seq[f],W,H),0,0);
+  resultCtx.putImageData(temp,0,0);
+  txt('src','F'+(F+f));txt('dst','N'+i);
+  txt('readout','N'+i+' / '+last()+'　'+(i/fps).toFixed(2)+' s');
+  txt('range',(n===1?'F'+(F+f):'F'+(F+a)+' – F'+(F+f))+'　共 '+n+' 帧');
+  txt('span',ms(n-1));txt('advance',ms(cfg.step));
+  txt('actual',single?'单帧模式不叠加，窗口设置暂存。':
+      n<cfg.window?'片头只有 '+n+' 帧。按实际帧数计算。':
+      '包含当前帧和之前 '+(n-1)+' 帧。');
+  const diff=(single?1:cfg.window)-cfg.step;
+  txt('relation','按原帧率输出，速度为 '+cfg.step+' 倍。'+
+      (diff<0?'相邻满窗口跳过 '+(-diff)+' 帧。':diff>0?'相邻满窗口重叠 '+diff+' 帧。':'相邻满窗口首尾相接。'));
+  $('scrub').value=i;$('prev').disabled=i===0;$('next').disabled=i===last();
+  strip();pick()
+}
+function settings(){
+  for(const k of ['window','step']){
+    $(k).value=cfg[k];txt(k+'Value',cfg[k]+' 帧')
+  }
+  $('window').disabled=cfg.mode==='single';
+  $('scrub').max=last();$('scrub').disabled=!last();
+  $('play').disabled=!last();
+  for(const btn of document.querySelectorAll('[data-mode]'))btn.setAttribute('aria-pressed',String(btn.dataset.mode===cfg.mode));
+  txt('method',choices[cfg.mode][1]);txt('effect',choices[cfg.mode][0]);
+}
+function stop(){
+  if(playID!==null)cancelAnimationFrame(playID);
+  playID=null;txt('symbol','▶');txt('playName','循环播放')
+}
+function seek(k){
+  if(!ready)return;
+  stop();i=min(last(),max(0,Math.round(k)));view()
+}
+function toggle(){
+  if(!ready||!last())return;
+  if(playID!==null){stop();return}
+  const t0=performance.now(),base=i;
+  txt('symbol','Ⅱ');txt('playName','暂停');
+  function tick(t){
+    const next=(base+Math.floor(max(0,t-t0)*fps/1000))%(last()+1);
+    if(next!==i){i=next;view()}
+    playID=requestAnimationFrame(tick)
+  }
+  playID=requestAnimationFrame(tick)
+}
+function change(key,v){
+  if(!ready)return;
+  const before=sourceIndex();
+  stop();cfg[key]=v;settings();
+  seek(before/cfg.step);txt('msg','')
+}
+function reset(){
+  if(!ready)return;
+  stop();point=null;cfg={...preset};settings();
+  const half=Math.round((count-1)/2/cfg.step);
+  const enough=cfg.mode==='single'?0:Math.ceil((cfg.window-1)/cfg.step);
+  seek(max(half,enough));txt('msg','')
+}
+function download(){
+  if(!ready)return;
+  stop();
+  const {mode,window,step}=cfg;
+  const url=URL.createObjectURL(new Blob([JSON.stringify({mode,window,step},null,2)+'\n'],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='night.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),15000);
+  txt('msg','已请求下载 night.json。只包含模式、窗口和步长。')
+}
+$('prev').onclick=()=>seek(i-1);$('next').onclick=()=>seek(i+1);
+$('play').onclick=toggle;$('reset').onclick=reset;$('save').onclick=download;
+$('scrub').oninput=e=>seek(Number(e.target.value));
+for(const key of ['window','step'])$(key).oninput=e=>change(key,Number(e.target.value));
+for(const btn of document.querySelectorAll('[data-mode]'))btn.onclick=()=>change('mode',btn.dataset.mode);
+$('strip').onclick=e=>{
+  const rect=e.currentTarget.getBoundingClientRect();
+  seek(Math.floor((e.clientX-rect.left)*count/rect.width)/cfg.step)
+};
+for(const img of document.querySelectorAll('.image'))img.onclick=e=>{
+  if(!ready)return;
+  const r=img.getBoundingClientRect(),x=min(W-1,max(0,Math.floor((e.clientX-r.left)*W/r.width))),
+        y=min(H-1,max(0,Math.floor((e.clientY-r.top)*H/r.height)));
+  point=point&&point[0]===x&&point[1]===y?null:[x,y];pick()
+};
+window.addEventListener('resize',()=>{if(ready)strip()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+document.addEventListener('keydown',e=>{
+  if(!ready||e.altKey||e.metaKey||e.ctrlKey)return;
+  if(e.code==='Space'&&!e.target.closest('button,summary')){e.preventDefault();toggle()}
+  if(e.target.closest('input'))return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();seek(i+(e.key==='ArrowLeft'?-1:1))
+  }
+});
+async function init(){
+  if(![W,H,count].every(v=>Number.isInteger(v)&&v>0)||!Number.isInteger(F)||F<0||
+     !Number.isFinite(fps)||fps<=0||ratio.length>2||!Object.hasOwn(choices,cfg.mode)||
+     !Number.isInteger(cfg.step)||cfg.step<1||cfg.step>8||
+     !Number.isInteger(cfg.window)||cfg.window<1||cfg.window>16)throw Error('请检查尺寸、帧率与预设。');
+  txt('title',String(data.title||'夜间车流')+'　 /　 '+W+' × '+H+'　·　'+count+' 帧');
+  txt('rate',Number(fps.toFixed(3))+' fps');
+  document.documentElement.style.setProperty('--ratio',W+' / '+H);
+  const aux=document.createElement('canvas');
+  for(const cv of [aux,$('raw'),$('result')]){cv.width=W;cv.height=H}
+  rawCtx=$('raw').getContext('2d',{alpha:false});
+  resultCtx=$('result').getContext('2d',{alpha:false});temp=resultCtx.createImageData(W,H);
+  const ctx=aux.getContext('2d',{willReadFrequently:true,alpha:false});
+  let pending=0,loaded=0;
+  async function worker(){
+    while(pending<count){
+      const k=pending++,url=images[k];
+      if(typeof url!=='string'||!/^data:image\/(?:png|jpeg|jpg);base64,/i.test(url))throw Error('只支持内嵌 PNG 或 JPEG。');
+      const img=new Image();img.src=url;await img.decode();
+      if(img.naturalWidth!==W||img.naturalHeight!==H)throw Error('预览帧尺寸不一致。');
+      ctx.drawImage(img,0,0);seq[k]=ctx.getImageData(0,0,W,H).data;
+      images[k]=null;
+      txt('notice','正在读取画面　'+(++loaded)+' / '+count)
+    }
+  }
+  await Promise.all(Array.from({length:min(4,count)},worker));
+  ready=true;reset();$('notice').hidden=true
+}
+init().catch(e=>{ready=false;$('notice').className='problem';txt('notice','载入失败。'+e.message)});
+</script>
+</body>
+</html>

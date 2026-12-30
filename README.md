@@ -6,6 +6,7 @@
 
 | 想学什么 | 入口 | 实际能做什么 |
 |---|---|---|
+| 城市夜景与车流 | [借一盏红灯](references/night.md) · [25 秒成片](references/night.mp4) · [五镜图](references/night.jpg) · [10 秒四格对照](references/night-compare.mp4) | 看灯光叠加怎样改变换灯和车辆遮挡，逐帧试四种算法。可以导出参数，渲染自己的镜头 |
 | 陶艺与手作纪录 | [手松开时](references/clay.md) · [34 秒成片](references/clay.mp4) · [四组动作](references/clay-cuts.jpg) · [三层位移](references/clay-move.jpg) | 逐帧看刀和手指谁先退出，听四轨拟音，调整转盘帧率。可以换自己的片段测运镜 |
 | 博物馆与手卷导赏 | [循红入画](references/scroll.md) · [27 秒无声预览](references/scroll.mp4) · [六镜图](references/scroll.jpg) · [取景表](references/scroll.json) | 从吴彬《迎春图》中找六处红衣，逐帧比较等速横移与分镜取景，换自己的长图试剪 |
 | 台球与赛事回放 | [一库入袋](references/cushion.md) · [16 秒成片](references/cushion.mp4) · [可编辑球台](assets/cushion.blend) · [两组切点](references/cushion-cuts.jpg) | 看同一杆球的俯拍与慢放，比较切换机位时的球心位移。也能导入自己的帧号表检验同步 |
@@ -31,6 +32,19 @@
 ![纽约四景的十二个参考画面，馆藏来自美国国会图书馆](references/city.jpg)
 
 ![月相动画的八个参考位置。处理自 NASA SVS 的 CGI Moon Kit，LRO / LROC / LOLA 及 ASU 数据](references/lunar.jpg)
+
+## 红灯亮了，为什么绿灯还在
+
+看[第 40 帧](references/night-index.jpg)左上角和右下角。用同样的方法延长光线，在[桥面](references/night-bridge.jpg)留下两道车灯，在[街口](references/night-car.jpg)却让人看穿了车身。这个练习使用四条 Mixkit 实拍重剪，配四轨原创拟音。地点、处理范围、参数和复查方法都写在[夜景车流教程](references/night.md)里。
+
+在含有 SKILL.md 的目录运行下面两行。需要 Python、FFmpeg 和 FFprobe，直接使用仓库内的教学对照片。
+
+~~~powershell
+python -m pip install numpy pillow scipy opencv-python
+python -B scripts/night_lab.py example night-demo
+~~~
+
+打开 night-demo/index.html，点下方灯芯，把窗口从 1 拖到 12 帧。再打开 bridge.html 与 car.html，对照同一时刻的两幅图。用[自己的视频](scripts/night.py)时，可以把灯和标牌恢复成当前帧，并在剪口清空历史。
 
 ## 刀已经退了，手指还在瓶口里
 

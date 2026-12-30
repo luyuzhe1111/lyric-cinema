@@ -1,0 +1,113 @@
+{
+  "title": "借一盏红灯",
+  "fps": "24000/1001",
+  "size": [
+    1280,
+    720
+  ],
+  "frames": 600,
+  "credits": 56,
+  "checked": "2026-12-30",
+  "licence": "https://mixkit.co/license/modal/videoFree/",
+  "sources": {
+    "2013": {
+      "page": "https://mixkit.co/free-stock-video/crosswalk-at-night-2013/",
+      "frames": 400,
+      "sha256": "196698ebad872a18e5e3fd4e4f8604d0014250f112ce072e70a44fb9bb0b54ac"
+    },
+    "13": {
+      "page": "https://mixkit.co/free-stock-video/city-traffic-on-a-bridge-13/",
+      "frames": 480,
+      "sha256": "1e4de660141549e10af43822943eb2044c782b946efc7a73d6b44fe75cfc511b"
+    },
+    "11": {
+      "page": "https://mixkit.co/free-stock-video/aerial-view-of-city-traffic-at-night-11/",
+      "frames": 300,
+      "sha256": "7a1f5401c3a726cbbdc4402d017678e4e48bc395ed256b4f4aa492abda2eba65"
+    },
+    "42046": {
+      "page": "https://mixkit.co/free-stock-video/aerial-shot-with-frontal-view-to-night-traffic-42046/",
+      "frames": 288,
+      "sha256": "44baa4a43a6b2d61220018419c0e2a9ccbc75be6b34123492cc9fda454f5341a"
+    }
+  },
+  "shots": [
+    {
+      "n": 0,
+      "name": "灯换了颜色",
+      "src": "2013",
+      "f": 0,
+      "count": 120,
+      "hero": 94,
+      "preset": {
+        "mode": "single",
+        "step": 1,
+        "window": 1
+      },
+      "keep": []
+    },
+    {
+      "n": 120,
+      "name": "桥面留光",
+      "src": "13",
+      "f": 72,
+      "count": 96,
+      "hero": 340,
+      "preset": {
+        "mode": "peak",
+        "step": 4,
+        "window": 12
+      },
+      "keep": [
+        [
+          0,
+          0,
+          1280,
+          386
+        ]
+      ]
+    },
+    {
+      "n": 216,
+      "name": "路网俯视",
+      "src": "11",
+      "f": 78,
+      "count": 72,
+      "hero": 112,
+      "preset": {
+        "mode": "single",
+        "step": 1,
+        "window": 1
+      },
+      "keep": []
+    },
+    {
+      "n": 288,
+      "name": "向来车靠近",
+      "src": "42046",
+      "f": 184,
+      "count": 96,
+      "hero": 233,
+      "preset": {
+        "mode": "single",
+        "step": 1,
+        "window": 1
+      },
+      "keep": []
+    },
+    {
+      "n": 384,
+      "name": "回到街口",
+      "src": "2013",
+      "f": 240,
+      "count": 160,
+      "hero": 330,
+      "preset": {
+        "mode": "single",
+        "step": 1,
+        "window": 1
+      },
+      "keep": []
+    }
+  ]
+}
