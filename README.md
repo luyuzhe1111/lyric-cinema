@@ -6,6 +6,7 @@
 
 | 想学什么 | 入口 | 实际能做什么 |
 |---|---|---|
+| 气象与地图动画 | [慢下来的风眼](references/drift.md) · [时间对照](references/drift.jpg) · [卫星机位](references/drift-eye.jpg) | 用卫星图和 15 条历史路径记录制作 34 秒竖片、离线地图和两种机位对照。用[时间表工具](scripts/drift_timing.py)处理自己的 UTC 事件 |
 | 运动变速 | [林间一跃](references/ramp.md) · [六镜实拍](references/ramp.jpg) · [侧面腾空](references/ramp-speed.jpg) | 保持切点和关键动作不动，比较三种速度分配，按源帧重排拟音。也能用[自己的片段](scripts/ramp_own.py) |
 | 自然纪录片 | [借一阵风](references/wing.md) · [三镜观察](references/wing.jpg) · [竖屏对照](references/wing-frame.jpg) | 用枝头、滑翔、群飞三段独立实拍练习取景，拖动裁框调整跟拍，也能[换自己的视频](scripts/wing_own.py) |
 | 美食制作 | [少了一角](references/slice.md) · [六镜与切口](references/slice.jpg) · [盘底观察](references/slice-plate.jpg) | 从落酱、伸手或提起披萨开始，比较同一组镜头的不同剪法，导出离线选择并生成 Blender 分轨工程 |
@@ -24,6 +25,20 @@
 ![纽约四景的十二个参考画面，馆藏来自美国国会图书馆](references/city.jpg)
 
 ![月相动画的八个参考位置。处理自 NASA SVS 的 CGI Moon Kit，LRO / LROC / LOLA 及 ASU 数据](references/lunar.jpg)
+
+## 用离线地图比较两种机位
+
+用 Python 3.10 或更新版本在仓库根目录运行。地图轮廓和 15 条历史记录随仓库提供。输出文件名须未被占用。打开生成的 dorian.html，默认停在 9 月 3 日 12 UTC。点“回起点”再播放，观察大巴哈马岛相对风暴中心如何移动。精确查看登陆用地图下方的两个登陆按钮。手机可以切换机位，导出的 PNG 同时保留两幅图。
+
+~~~powershell
+python -m pip install numpy pillow opencv-python
+python -B scripts/drift.py desk dorian.html
+python -B scripts/drift_timing.py references/drift.csv events.csv --first 200 --last 632 --fps 25
+~~~
+
+![多里安的固定与跟随机位，依据 NOAA/NHC 事后分析与 Natural Earth 陆地轮廓重绘](references/drift-map.jpg)
+
+第二条脚本命令只需 Python 标准库。用自己带 utc 列的 CSV 替换输入，按首尾帧和帧率生成事件表。show_from_N 从 0 算起，blender_frame 从 1 算起。可按[教程第七节](references/drift.md)重建卫星镜头、双幅对照和普通话解说版，并把这次历史复盘的事件导入 Blender 时间线。
 
 ## 用自己的视频试一次变速
 
