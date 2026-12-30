@@ -1,0 +1,150 @@
+{
+  "title": "光从哪边来",
+  "fps": 30,
+  "width": 1280,
+  "height": 720,
+  "frames": 690,
+  "license": "https://mixkit.co/license/modal/videoFree/",
+  "terms": "https://mixkit.co/terms/",
+  "checked": "2026-12-30",
+  "shots": [
+    {
+      "id": "4116",
+      "title": "气泡向上",
+      "n": 0,
+      "count": 105,
+      "f": 26,
+      "key": 77,
+      "full": 195,
+      "sha256": "0d57f719fcdaa31f679ef354544172f40df15b648d365de180193780929e7377",
+      "page": "https://mixkit.co/free-stock-video/diver-under-the-water-4116/",
+      "gray": [
+        3.0,
+        0.845687,
+        0.664767
+      ],
+      "grade": {
+        "warm": 20,
+        "green": -12,
+        "light": 9,
+        "contrast": 24,
+        "saturation": -12
+      }
+    },
+    {
+      "id": "4406",
+      "title": "沿礁石平视",
+      "n": 105,
+      "count": 120,
+      "f": 74,
+      "key": 148,
+      "full": 447,
+      "sha256": "a188de76316fd48e7592697bf58a3c68d6e40a0c40ceeb3160dcd86e2415b3fa",
+      "page": "https://mixkit.co/free-stock-video/small-shark-swimming-4406/",
+      "gray": [
+        2.059961,
+        1.112324,
+        0.61899
+      ],
+      "grade": {
+        "warm": 43,
+        "green": 38,
+        "light": 3,
+        "contrast": 24,
+        "saturation": -22
+      }
+    },
+    {
+      "id": "4465",
+      "title": "海龟转身",
+      "n": 225,
+      "count": 150,
+      "f": 14,
+      "key": 102,
+      "full": 203,
+      "sha256": "ba754b91cca6b46b544ebaeab760dc415111b298b6b941d0c95e658c16563057",
+      "page": "https://mixkit.co/free-stock-video/sea-turtle-feeding-on-the-seabed-4465/",
+      "gray": [
+        0.98618,
+        1.006473,
+        1.00764
+      ],
+      "grade": {
+        "warm": -12,
+        "green": 9,
+        "light": 4,
+        "contrast": 18,
+        "saturation": 8
+      }
+    },
+    {
+      "id": "4092",
+      "title": "面镜前的气泡",
+      "n": 375,
+      "count": 90,
+      "f": 24,
+      "key": 66,
+      "full": 368,
+      "sha256": "89ace064eccbff89f2f80b8bf64497429962f84931a90e0a426550044d395c8a",
+      "page": "https://mixkit.co/free-stock-video/person-diving-in-a-blue-sea-4092/",
+      "gray": [
+        3.0,
+        0.779227,
+        0.629797
+      ],
+      "grade": {
+        "warm": 0,
+        "green": -8,
+        "light": 9,
+        "contrast": 10,
+        "saturation": -20
+      }
+    },
+    {
+      "id": "4291",
+      "title": "仰看鱼群",
+      "n": 465,
+      "count": 105,
+      "f": 22,
+      "key": 78,
+      "full": 223,
+      "sha256": "48bbded526bd2993de120819485ca22606959415c43742ba91123d2b151bd808",
+      "page": "https://mixkit.co/free-stock-video/school-of-fish-swimming-4291/",
+      "gray": [
+        3.0,
+        0.851784,
+        0.586013
+      ],
+      "grade": {
+        "warm": 0,
+        "green": 2,
+        "light": -6,
+        "contrast": 10,
+        "saturation": -30
+      }
+    },
+    {
+      "id": "4466",
+      "title": "从水下看树梢",
+      "n": 570,
+      "count": 120,
+      "f": 495,
+      "key": 566,
+      "full": 740,
+      "sha256": "97a5b50bf3518148d3ff76db90c03c20458183b3a0c188b0b0597a217d6c4079",
+      "page": "https://mixkit.co/free-stock-video/sky-view-from-underwater-4466/",
+      "gray": [
+        1.448023,
+        0.999886,
+        0.763773
+      ],
+      "grade": {
+        "warm": 0,
+        "green": 4,
+        "light": 3,
+        "contrast": 0,
+        "saturation": -5
+      }
+    }
+  ]
+}

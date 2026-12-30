@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>光从哪边来 · 水下调色台</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1390px;padding:26px 3vw 40px;font:16px/1.55 "Microsoft YaHei",system-ui,sans-serif;background:#071e2b;color:#eaf5f5}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(26px,3.2vw,42px);letter-spacing:.04em}h2{font-size:19px}header,.bar,figcaption,.pair{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid #2c4b59;padding-bottom:14px}button,select{background:#103442;color:#def4f6;border:1px solid #3a5f66;font:inherit;border-radius:6px;padding:8px 12px;cursor:pointer;touch-action:manipulation}button:hover{border-color:#5de0ce;background:#184655}button.primary{background:#82e3cb;color:#082732;font-weight:650}b,output{color:#fac387;font-variant-numeric:tabular-nums}small,footer{font-size:14px;color:#b0cbd1}button:focus-visible,select:focus-visible{outline:3px solid #ffba72}.tools{display:flex;gap:7px;flex-wrap:wrap;align-items:center}main{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,.43fr);gap:26px}
+#presets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:13px;margin:20px 0}
+#presets button{padding:0 0 5px;overflow:hidden;font-size:14px}#presets button[aria-pressed=true]{border-color:#8cebd3;color:#8cebd3;background:#18424b}#presets img{width:100%;height:62px;object-fit:cover;display:block;margin-bottom:4px}
+canvas{display:block;width:100%}#image{height:auto;max-height:55vh;object-fit:contain;background:#03151f;margin:9px 0;cursor:crosshair}#wave{border:1px solid #28485a;margin-top:7px}#scope{margin-top:15px}#source{max-width:100%;overflow-wrap:anywhere}
+input[type=range]{width:100%;height:23px;accent-color:#7ae6c9;display:block;cursor:pointer;margin:5px 0 8px}
+#params{border-top:1px solid #30515b;padding-top:12px}#sliders>div{margin:0 0 16px}#sliders{margin-top:15px}#sliders span{color:#b4c8cc;font-size:13px}.line{border:1px solid #365565;border-width:1px 0;padding:14px 0;margin:12px 0}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:14px;color:#b9d4d6}.metrics strong{display:block;font-size:23px;color:#8ce2d2;font-variant-numeric:tabular-nums}#grayOver{color:#ffbe80}#read{font-family:Consolas,monospace;font-size:14px}#tips{margin-top:10px;color:#d2eaea}#msg{color:#ffbf88;overflow-wrap:anywhere}summary{cursor:pointer;color:#8be8d9}footer{border-top:1px solid #345361;margin-top:17px;padding-top:13px}footer p{margin:.6em 0}code{overflow-wrap:anywhere}
+@media(max-width:830px){body{padding:14px}#presets{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}#presets img{height:40px}#presets button{font-size:13px}main{grid-template-columns:minmax(0,1fr);gap:12px}#wave{height:96px}#sliders>div{margin:0 0 6px}button,select{padding:7px 9px;font-size:14px}#image{max-height:44vh}#sliders{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px}.metrics{margin-top:10px}#sliders span{display:none}#params{padding-top:8px}}
+</style>
+<header><div><small>光从哪边来　 /　水下调色实验</small><h1>海水该有多蓝？</h1></div>
+<div class="tools"><button id="own">打开本地图片</button><input hidden type="file" id="pick" accept="image/jpeg,image/png"><button disabled class="primary" id="cube">导出 .cube</button><button disabled id="json">保存参数</button></div></header>
+<div id="presets" aria-label="实拍样张"></div><p id="msg" role="alert"></p>
+<main>
+<section>
+<figure><figcaption><div class="tools"><label for="left">左侧</label><select id="left"><option value="gray">整镜均值平衡</option><option value="raw">原图</option></select></div><b>右侧　当前调色</b></figcaption>
+<canvas id="image" width="512" height="288" aria-label="用下方滑杆调节分界，点击画面取样"></canvas>
+<input type="range" min="0" max="100" value="50" id="wipe" aria-label="调色分界">
+<div class="pair"><small id="source"></small><small id="read"></small></div></figure>
+<div id="scope"><div class="bar"><h2>RGB 分量示波图</h2><small>灰点为原图　·　彩色为当前调色</small></div><canvas width="780" height="140" id="wave"></canvas></div>
+</section>
+<section id="params">
+<div class="bar"><h2>逐镜参数</h2><div class="tools"><button id="reset">重置本镜</button><button id="zero">归零</button></div></div>
+<div id="sliders"></div>
+<div class="metrics line"><div>原图红值低于 4<strong id="redLow"></strong></div><div>均值平衡超范围<strong id="grayOver"></strong></div></div>
+<small>两项只统计当前预览图。均值平衡可能令一部分像素超出 255。右侧调色保留亮度变化，收回超出范围的色差。</small>
+<p id="tips"></p><div class="tools" style="margin-top:15px"><button id="save">保存右侧预览 PNG</button></div>
+</section>
+</main>
+<footer><details><summary>如何把调色带回自己的片子</summary>
+<p>页面完全离线。导入同一镜头的代表帧，使用已正确解码的 SDR 图片。载入自己的图片时保留当前滑杆值，可以先归零。左侧可切换原图或均值平衡，拖动分界。点击图像，读取原图和右侧在该位置的 RGB。示波图每栏横向对应整张图的水平位置，各通道的数值从底部 0 到顶部 255。</p>
+<p>“导出 .cube”保存右侧的 33³ 创意查找表。“保存参数”导出五个滑杆为 grade.json。两者选一个使用。源片颜色空间已经归一到 SDR BT.709 后再应用。不要把本工具直接套到 Log 或 HDR 上。</p>
+<p>从 Skill 目录运行 <code>python -B scripts/depth_color.py render clip.mp4 grade.json result</code>。输出为无声画面，使用尚未创建的目录。也可以在调色软件的独立节点读取 .cube。选三线性插值更接近此处。检查头、中、尾与输出示波器。预览有缩放和压缩差异。</p>
+<p>六张教学样张来自 Mixkit。左侧默认对照使用各整条选段的固定增益。自选图以当前预览图估计均值，不能代表整条视频。它是对照实验，导出始终取右侧。没有色卡和光照记录时，不可把调整后的色彩当作现场测量。</p></details></footer>
+<script>
+'use strict';
+const data=__STUDIO_DATA__, $=id=>document.getElementById(id), canvas=$('image'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+const specs=[['warm','暖色','优先调整有红色层次的区域'],['green','绿色','向左偏洋红'],['light','明度','调节中间调'],['contrast','对比','围绕中灰调整'],['saturation','饱和','控制色差']];
+// The same nonlinear signal domain, grid and channel order as depth_color.py.
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+function lattice(p){
+ const W=p.warm*.003,G=p.green*.0018,L=p.light*.0014,C=p.contrast*.0065,S=1+p.saturation*.006,tab=new Float64Array(33**3*3);
+ let j=0;
+ for(let k=0;k<=32;k++)for(let h=0;h<=32;h++)for(let i=0;i<=32;i++){
+  let r=i/32,g=h/32,b=k/32,y=.2126*r+.7152*g+.0722*b,mid=4*y*(1-y),warm=W*mid*(.25+.75*smooth((r-.01)/.23))*(1-.65*smooth((b-r-.08)/.35)),green=G*mid;
+  r+=warm;g+=green;b-=.45*warm+.35*green;
+  const l=clamp(y+mid*(L+C*(y-.5))),m=.2126*r+.7152*g+.0722*b;
+  r=(r-m)*S;g=(g-m)*S;b=(b-m)*S;
+  const scale=Math.min(1,l/Math.max(1e-10,-Math.min(r,g,b)),(1-l)/Math.max(1e-10,Math.max(r,g,b)));
+  tab[j++]=clamp(l+scale*r);tab[j++]=clamp(l+scale*g);tab[j++]=clamp(l+scale*b)
+ }
+ return tab
+}
+function apply(src,dst,tab){
+ for(let j=0;j<src.length;j+=4){
+  const r=src[j]*32/255,g=src[j+1]*32/255,b=src[j+2]*32/255,x=Math.min(31,r|0),y=Math.min(31,g|0),z=Math.min(31,b|0),f=r-x,t=g-y,v=b-z;
+  for(let c=0;c<3;c++){
+   const a=(x+y*33+z*1089)*3+c,e=a+3267;
+   const lo=(1-t)*((1-f)*tab[a]+f*tab[a+3])+t*((1-f)*tab[a+99]+f*tab[a+102]);
+   const hi=(1-t)*((1-f)*tab[e]+f*tab[e+3])+t*((1-f)*tab[e+99]+f*tab[e+102]);
+   dst[j+c]=Math.round(255*((1-v)*lo+v*hi))
+  }
+  dst[j+3]=255
+ }
+}
+let original,balanced,graded,initial,selected=1,serial=0,active=false,target=null,ready=false;
+const buttons=[],tips=['看气瓶亮边。中性假设把反光染成红色时，先退回原图。','看鲨鱼下方的礁石。整镜拉平蓝色后，浅色礁石还剩多少高光纹理？','龟壳已经有暖色。先看壳纹和右侧水体，再决定是否继续加暖。','面镜、气泡和水体的红色信息不同。拉高饱和不会找回丢失的细节。','先看左上亮区，再看右下深色水体。保留鱼背与亮区之间的轮廓。','太阳中心原本就亮。压低明度后，检查边缘水纹和暗处的棕榈。'];
+function settings(){return Object.fromEntries(specs.map(([k])=>[k,Number($(k).value)]))}
+function set(p){for(const [k] of specs)$(k).value=p[k]||0;update()}
+function upload(raw,shot){
+ const w=raw.width,h=raw.height;
+ canvas.width=w;canvas.height=h;original=raw;balanced=ctx.createImageData(w,h);graded=ctx.createImageData(w,h);target=null;
+ let sums=[0,0,0],n=w*h,rd=0,o=0;
+ for(let j=0;j<n*4;j+=4){for(let c=0;c<3;c++)sums[c]+=raw.data[j+c];if(raw.data[j]<4)rd++}
+ let mean=(sums[0]+sums[1]+sums[2])/(3*n),g=shot?shot.gray:sums.map(s=>clamp(mean/Math.max(1,s/n),.33,3));
+ for(let j=0;j<n*4;j+=4){
+  let over=false;
+  for(let c=0;c<3;c++){const v=raw.data[j+c]*g[c];if(v>255)over=true;balanced.data[j+c]=Math.round(v)}
+  balanced.data[j+3]=255;if(over)o++
+ }
+ $('redLow').textContent=(100*rd/n).toFixed(2)+'%';$('grayOver').textContent=(100*o/n).toFixed(2)+'%';
+ $('left').options[0].text=shot?'整镜均值平衡':'单图均值平衡';
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===selected?'true':'false'));
+ $('msg').textContent='';ready=true;set(initial);$('cube').disabled=$('json').disabled=false
+}
+async function load(url,id,name){
+ const ticket=++serial,pic=new Image();$('cube').disabled=$('json').disabled=true;pic.src=url;
+ try{
+  await pic.decode();if(ticket!==serial)return;
+  const f=Math.min(1,900/pic.naturalWidth,640/pic.naturalHeight),w=Math.round(pic.naturalWidth*f),h=Math.round(pic.naturalHeight*f);
+  if(w<8||h<8||pic.naturalWidth*pic.naturalHeight>24000000)throw Error();
+  const off=document.createElement('canvas');off.width=w;off.height=h;const c=off.getContext('2d');c.fillStyle='#000';c.fillRect(0,0,w,h);c.drawImage(pic,0,0,w,h);
+  selected=id;const s=data.shots[id];initial=s?s.grade:settings();$('source').textContent=s?'Mixkit '+s.id+'  /  F'+s.key:name;
+  $('tips').textContent=s?tips[id]:'自选图片沿用上一组参数。先归零看原图，再逐项调整。';
+  upload(c.getImageData(0,0,w,h),s)
+ }catch(e){if(ticket!==serial)return;$('cube').disabled=$('json').disabled=!ready;$('msg').textContent='无法读取这张图片，当前未切换。请用普通 JPEG 或 PNG。'}
+ finally{if(url.startsWith('blob:'))URL.revokeObjectURL(url)}
+}
+function scope(){
+ const c=$('wave').getContext('2d'),w=original.width,h=original.height,colors=['#ff8373','#66f0ae','#7bb8ff'];c.fillStyle='#01161e';c.fillRect(0,0,780,140);
+ for(let i=0;i<3;i++){
+  let x=i*260;c.strokeStyle='#254550';for(let y=4;y<=132;y+=32){c.strokeRect(x,y,258,.5)}
+  c.fillStyle=colors[i];c.font='bold 16px sans-serif';c.fillText('RGB'[i],x+5,21);
+  for(const s of [original,graded]){
+   const f=new Uint16Array(236*129),v=s.data;
+   for(let j=0;j<h;j++)for(let k=0;k<w;k++){
+    const y=128-Math.round(v[(j*w+k)*4+i]*128/255);
+    f[236*y+Math.floor(236*k/w)]++
+   }
+   c.fillStyle=s===graded?colors[i]:'#c1d0d3';
+   for(let u=0;u<f.length;u++)if(f[u]){c.globalAlpha=Math.min(.93,.24+.17*Math.log(f[u]))*(s===graded?1:.57);c.fillRect(x+20+u%236,4+Math.floor(u/236),1,1)}
+   c.globalAlpha=1
+  }
+ }
+}
+function draw(){
+ if(!ready)return;
+ const x=Math.round(original.width*Number($('wipe').value)/100);
+ ctx.putImageData(graded,0,0);
+ if(x)ctx.putImageData($('left').value==='raw'?original:balanced,0,0,0,0,x,original.height);
+ if(x&&x<original.width){ctx.fillStyle='#fff';ctx.fillRect(x,0,1,original.height)}
+ $('read').textContent='点击画面取样';
+ if(target){
+  const [a,b]=target,j=(b*original.width+a)*4;
+  ctx.beginPath();ctx.arc(a,b,6,0,2*Math.PI);ctx.strokeStyle='#fff';ctx.lineWidth=1.7;ctx.stroke();
+  $('read').textContent='原 '+original.data.slice(j,j+3).join(' ')+' → 右 '+graded.data.slice(j,j+3).join(' ')
+ }
+}
+function update(){if(!ready)return;const p=settings();for(let k of Object.keys(p))$('v'+k).textContent=(p[k]>0?'+':'')+p[k];apply(original.data,graded.data,lattice(p));draw();scope()}
+for(const [k,title,note] of specs){
+ const d=document.createElement('div');d.innerHTML='<div class="bar"><label for="'+k+'">'+title+' <span>'+note+'</span></label><output id="v'+k+'"></output></div><input id="'+k+'" type="range" min="-100" max="100" value="0">';
+ $('sliders').append(d);$(k).oninput=()=>{if(!active){active=true;requestAnimationFrame(()=>{active=false;update()})}}
+}
+data.shots.forEach((s,i)=>{const b=document.createElement('button');const im=new Image();im.src=data.images[i];im.alt='';b.append(im,document.createTextNode(s.title));b.onclick=()=>load(im.src,i);$('presets').append(b);buttons.push(b)});
+$('own').onclick=()=>$('pick').click();$('pick').onchange=e=>{const f=e.target.files[0];if(f)load(URL.createObjectURL(f),-1,f.name);e.target.value=''};
+$('left').onchange=draw;$('wipe').oninput=draw;$('reset').onclick=()=>set(initial||{});$('zero').onclick=()=>set({});
+canvas.onclick=e=>{if(!ready)return;const r=canvas.getBoundingClientRect(),f=Math.min(r.width/canvas.width,r.height/canvas.height),x=Math.floor((e.clientX-r.left-(r.width-canvas.width*f)/2)/f),y=Math.floor((e.clientY-r.top-(r.height-canvas.height*f)/2)/f);if(x>=0&&x<canvas.width&&y>=0&&y<canvas.height){target=[x,y];draw()}};
+function save(blob,file){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
+$('json').onclick=()=>save(new Blob([JSON.stringify(settings(),null,2)],{type:'application/json'}),'grade.json');
+$('cube').onclick=()=>{
+ const tab=lattice(settings()),rows=['TITLE "Depth - SDR"','LUT_3D_SIZE 33','DOMAIN_MIN 0 0 0','DOMAIN_MAX 1 1 1'];
+ for(let i=0;i<tab.length;i+=3)rows.push([tab[i],tab[i+1],tab[i+2]].map(v=>v.toFixed(7)).join(' '));
+ save(new Blob([rows.join('\n')+'\n'],{type:'text/plain'}),'grade.cube')
+};
+$('save').onclick=()=>{if(!ready)return;update();let t=document.createElement('canvas');t.width=canvas.width;t.height=canvas.height;t.getContext('2d').putImageData(graded,0,0);t.toBlob(b=>save(b,'graded.png'))};
+load(data.images[1],1);
+</script></html>

@@ -6,6 +6,7 @@
 
 | 想学什么 | 入口 | 实际能做什么 |
 |---|---|---|
+| 水下摄影与调色 | [光从哪边来](references/depth.md) · [跟拍四帧](references/depth-camera.jpg) · [三栏对照](references/depth.jpg) | 观察背景位移，比较六镜的调色与拟音。可导入自己的截图、导出 33³ LUT 或处理一段视频 |
 | 剪纸定格 | [借一点光](references/paper.md) · [12 秒短片](references/paper.mp4) · [打印纸样](assets/paper-fox.svg) | 学习关节、叠影和多层横移，用摄影表安排停顿，也能检查和渲染自己的照片 |
 | 建筑和室内摄影 | [门外的光](references/atrium.md) · [六镜](references/atrium.jpg) · [双画面视频](references/atrium-camera.mp4) · [校正对照](references/atrium-lines.jpg) | 比较推进、变焦、横移、仰摇与镜头偏移。直接试[三维机位](assets/atrium.blend)，或用自己的楼房截图标两条竖线，量出实际取景损失 |
 | 气象与地图动画 | [慢下来的风眼](references/drift.md) · [时间对照](references/drift.jpg) · [卫星机位](references/drift-eye.jpg) | 用卫星图和 15 条历史路径记录制作 34 秒竖片、离线地图和两种机位对照。用[时间表工具](scripts/drift_timing.py)处理自己的 UTC 事件 |
@@ -27,6 +28,17 @@
 ![纽约四景的十二个参考画面，馆藏来自美国国会图书馆](references/city.jpg)
 
 ![月相动画的八个参考位置。处理自 NASA SVS 的 CGI Moon Kit，LRO / LROC / LOLA 及 ASU 数据](references/lunar.jpg)
+
+## 为什么海水不必调成灰色
+
+![鲨鱼的吻端和背景礁斑在画面中的相对位置](references/depth-camera.jpg)
+
+在仓库根目录运行以下命令，打开生成的 depth.html。先把分界从鲨鱼拖到礁石，比较原图、均值平衡与当前调色。切到海龟看同一种处理对暖色的影响。六张教学样图已内嵌到生成的页面，支持导入自己的图片和导出查找表。跟拍、镜头来源、剪辑、拟音和整段渲染见[完整练习](references/depth.md)。
+
+~~~powershell
+python -m pip install numpy pillow opencv-python
+python -B scripts/depth_color.py desk depth.html
+~~~
 
 ## 把萤火虫留在鼻尖半秒
 
