@@ -1,0 +1,110 @@
+{
+  "title": "手松开时",
+  "fps": "24000/1001",
+  "size": [
+    1280,
+    720
+  ],
+  "licence": "https://mixkit.co/license/modal/videoFree/",
+  "checked": "2026-12-30",
+  "frames": 810,
+  "card": 48,
+  "shots": [
+    {
+      "n": 0,
+      "src": "1971",
+      "name": "落泥",
+      "phase": "揉泥",
+      "f": 206,
+      "count": 90,
+      "hero": 268,
+      "full": 432,
+      "page": "https://mixkit.co/free-stock-video/ceramic-artist-working-in-the-workshop-1971/",
+      "sha256": "3e7eafb344cb0622662be40dd35255933e7bfd644869da53de49b423e301cf7f"
+    },
+    {
+      "n": 90,
+      "src": "1972",
+      "name": "探手",
+      "phase": "转轮",
+      "f": 210,
+      "count": 72,
+      "hero": 242,
+      "full": 373,
+      "page": "https://mixkit.co/free-stock-video/a-ceramic-artist-working-1972/",
+      "sha256": "50089e4c8248c3ffedd62f4f7fef3052f8faa58b96fad416c069daa2269cf7ab"
+    },
+    {
+      "n": 162,
+      "src": "1973",
+      "name": "聚拢",
+      "phase": "转轮",
+      "f": 16,
+      "count": 96,
+      "hero": 79,
+      "full": 312,
+      "page": "https://mixkit.co/free-stock-video/a-ceramic-artist-modeling-pottery-1973/",
+      "sha256": "92483412a60308e01d7eb4b92c16d2c7351602146bf19d00d3caef040abce620"
+    },
+    {
+      "n": 258,
+      "src": "1974",
+      "name": "开口",
+      "phase": "转轮",
+      "f": 125,
+      "count": 120,
+      "hero": 238,
+      "full": 264,
+      "page": "https://mixkit.co/free-stock-video/woman-using-pottery-wheel-1974/",
+      "sha256": "405d9452362587850e5ebffc6596bf7880b275227966d631595405f20cb8e75f"
+    },
+    {
+      "n": 378,
+      "src": "1975",
+      "name": "扶壁",
+      "phase": "高筒",
+      "f": 265,
+      "count": 84,
+      "hero": 321,
+      "full": 360,
+      "page": "https://mixkit.co/free-stock-video/a-female-ceramic-artist-working-1975/",
+      "sha256": "bb4a4fce62f95ff88ad4ffea95dbd3c17f50b09d307585a1b34141a0a51a7ce3"
+    },
+    {
+      "n": 462,
+      "src": "1977",
+      "name": "取下余泥",
+      "phase": "高筒",
+      "f": 0,
+      "count": 108,
+      "hero": 79,
+      "full": 456,
+      "page": "https://mixkit.co/free-stock-video/ceramic-artist-wooden-carving-tool-1977/",
+      "sha256": "ac9c90a8bf7e9fe6836e1ebb07277e8e1201d73945e02ad2e1398690bbe952be"
+    },
+    {
+      "n": 570,
+      "src": "1979",
+      "name": "削出泥带",
+      "phase": "窄颈",
+      "f": 234,
+      "count": 96,
+      "hero": 302,
+      "full": 336,
+      "page": "https://mixkit.co/free-stock-video/ceramic-artist-with-clay-tool-1979/",
+      "sha256": "077ffc5260c3a037a051cc6109e64acb7434e8aea278e617e3d1a5783bc123cb"
+    },
+    {
+      "n": 666,
+      "src": "1980",
+      "name": "退出瓶口",
+      "phase": "窄颈",
+      "f": 384,
+      "count": 96,
+      "hero": 439,
+      "full": 480,
+      "page": "https://mixkit.co/free-stock-video/small-clay-shaping-tool-1980/",
+      "sha256": "15750055b7d8ede3a295adde1a55b8b0ab5ba64f324406f250d95bfb991a5e39"
+    }
+  ]
+}

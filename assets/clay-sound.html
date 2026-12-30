@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>陶轮旁 · 拟音实验台</title>
+<style>
+:root{--bg:#f5f0e6;--paper:#fffaf2;--ink:#232d2b;--dull:#6b6257;--rust:#9e4427;--pale:#f1dbca;--line:#dacdbb;--sand:#ebe1d3;--serif:"Noto Serif SC","Songti SC","SimSun",serif}
+*{box-sizing:border-box}
+body{margin:0;padding:24px clamp(15px,3vw,44px);background:var(--bg);color:var(--ink);font:15px/1.5 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#desk{max-width:1290px;margin:auto}
+header,.logo,.row,.group,.transport,.track,.readout{display:flex;align-items:center;gap:10px}
+header,.row,.readout{justify-content:space-between}
+header{margin-bottom:21px}
+.logo{gap:14px}
+.logo svg{height:51px;width:51px}
+h1,h2,p{margin:0}
+h1,h2{font-family:var(--serif);font-weight:700;line-height:1.25}
+h1{font-size:clamp(25px,2.7vw,33px);letter-spacing:.06em}
+h2{font-size:21px;letter-spacing:.04em}
+small,.hint,footer{font-size:13px;color:var(--dull)}
+button{appearance:none;font:inherit;cursor:pointer;line-height:1.4;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px 13px;touch-action:manipulation}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #a96035;outline-offset:3px}
+button:hover{border-color:var(--rust);background:var(--sand)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button[aria-pressed=true],button.solid{background:var(--ink);color:white;border-color:var(--ink)}
+button[aria-pressed=true]:hover,button.solid:hover{background:#3b4742}
+button.hot,.track .solo[aria-pressed=true]{background:var(--rust);border-color:var(--rust);color:white}
+button.hot:hover{background:#76311d}
+button.bare{font-size:13px;color:var(--rust);padding:6px 8px}
+#save{padding:10px 17px}
+#save span{font-size:13px;letter-spacing:.06em;opacity:.8;margin-left:6px}
+main{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(390px,1fr);gap:clamp(18px,2.6vw,36px)}
+section,aside{min-width:0}
+.screen{position:relative;border-radius:15px;background:#141b1a;overflow:hidden}
+video{display:block;cursor:pointer;aspect-ratio:16/9;object-fit:contain;width:100%;height:auto;max-height:min(58vh,580px)}
+#notice{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:white;text-align:center;padding:18px;pointer-events:none;background:#1d2423c0}
+#notice[hidden]{display:none}
+.readout{margin:13px 0 1px;font-size:14px}
+#position{color:var(--rust)}
+.time{white-space:nowrap;color:var(--dull)}
+#n{color:var(--ink);margin-right:10px}
+#time{font-size:13px}
+input[type=range]{cursor:pointer;width:100%;height:26px;display:block;margin:0;accent-color:var(--rust)}
+input[type=range]:disabled{cursor:default}
+#scrub{margin:3px 0 6px}
+.transport{gap:7px}
+.transport button{padding:8px 12px;font-size:14px}
+#play{min-width:70px}
+#loop{margin-left:auto}
+#loop[aria-pressed=true]{background:var(--pale);color:var(--rust);border-color:var(--rust)}
+.block{margin-top:21px}
+.block h2{font-size:18px}
+#chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+#chapters button{text-align:left;padding:8px 10px;min-width:0;overflow-wrap:anywhere;font-size:14px}
+#chapters span{font-size:12px;opacity:.76;margin-right:7px;vertical-align:1px}
+#chapters button[aria-current=true]{background:var(--pale);border-color:#b36d4c;color:#6b2c16}
+#marks{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+#marks button{border-radius:18px;font-size:13px;padding:6px 10px;background:var(--paper);overflow-wrap:anywhere;text-align:left}
+#marks span{color:var(--rust);font-size:12px;margin-right:6px}
+aside{background:var(--paper);border-radius:16px;padding:clamp(16px,2vw,24px);border:1px solid var(--line);align-self:start}
+.switch{display:flex;padding:4px;gap:4px;background:var(--sand);border-radius:11px;margin:15px 0 8px}
+.switch button{flex:1;border:0;font-size:15px;padding:9px 4px}
+.switch button:hover{background:#fdf6ec}
+.switch button[aria-pressed=true]:hover{background:var(--ink)}
+.switch b{margin-right:10px;font-weight:500;opacity:.84}
+#modeInfo{margin-bottom:15px}
+.slider{margin-top:10px}
+.slider label{font-weight:500}
+.slider span{font-size:12px;color:var(--dull);margin-left:7px}
+.slider output{font-size:14px;color:var(--rust);font-weight:600;white-space:nowrap}
+#sliders.compare{opacity:.7}
+#sliders.compare output{color:var(--dull)}
+#rangeInfo{border-left:3px solid var(--rust);padding-left:9px;margin:10px 0 0;font-size:13px}
+.mixer{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
+#tracks{margin-bottom:12px}
+.track{gap:7px;margin-top:11px;position:relative}
+.track strong{font-weight:500;font-size:14px;min-width:31px}
+.wave{position:relative;flex:1;min-width:30px}
+canvas{display:block;width:100%;height:39px;cursor:pointer;border-radius:6px}
+.wave::after{content:"";height:100%;width:2px;background:#a74425;left:var(--cursor,0%);top:0;position:absolute;pointer-events:none;transform:translateX(-1px)}
+.track button{font-size:13px;padding:7px}
+.track .mute[aria-pressed=true]{background:#64605b;border-color:#64605b}
+.track.off canvas,.track.off strong{opacity:.35}
+#feedback{font-size:13px;color:var(--rust);margin-top:10px}
+#feedback:empty{display:none}
+footer{margin:22px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+@media(max-width:945px){main{grid-template-columns:minmax(0,1.1fr) minmax(340px,1fr);gap:16px}body{padding:20px 16px}.transport button{padding:8px 9px}.transport{gap:5px}#chapters button{padding:7px}}
+@media(max-width:785px){#desk{max-width:640px}main{display:block}aside{margin-top:23px}.logo{gap:9px}.logo svg{width:40px;height:40px}header{margin-bottom:15px}body{padding:16px 13px}.time{font-size:13px}#save{font-size:14px;padding:9px 11px}#save span{display:none}#time,small{font-size:12px}.logo small{display:block;margin-top:3px}h1{font-size:24px}.block{margin-top:16px}.block small{font-size:12px}aside{padding:16px 13px}#n{margin-right:6px}.track{gap:6px}}
+@media(max-width:430px){.transport button{padding:9px 8px;font-size:13px}.slider span{display:none}#chapters span{margin-right:5px;font-size:11px}#chapters button{font-size:13px}.row{gap:6px}#play{min-width:58px}#position{font-size:13px}.logo svg{display:none}.logo small{font-size:11px}#save{padding:9px}h1{font-size:22px}}
+@media(max-width:345px){body{padding:12px 8px}.track button{padding:7px 5px}.transport{flex-wrap:wrap}.transport button{padding:8px 6px}.time{display:flex;flex-direction:column;text-align:right}}
+</style>
+</head>
+<body>
+<div id="desk">
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 54 54" aria-hidden="true"><rect x="1" y="1" width="52" height="52" rx="15" fill="#9e4427"/><g fill="none" stroke="#fff6e6" stroke-linecap="round" stroke-width="2"><ellipse cx="27" cy="14" rx="14" ry="4"/><path d="M13 14c0 7 6 8 5 12s-5 8 1 12c4 3 12 3 16 0 6-4 2-8 1-12s5-5 5-12M12 44h30M18 23q9 4 18 0M17 31q10 5 20 0"/></g></svg>
+    <div><h1>陶轮旁 · 拟音实验台</h1><small>同一组画面，听转轮声怎样接过剪口</small></div>
+  </div>
+  <button id="save" class="hot">导出设置<span>JSON ↓</span></button>
+</header>
+<main>
+<section aria-label="视频与导航">
+  <div class="screen">
+    <video id="movie" playsinline muted preload="auto" aria-label="陶艺短片，点击播放或暂停"></video>
+    <div id="notice">正在准备画面和四条声轨…</div>
+  </div>
+  <div class="readout">
+    <strong id="position"></strong>
+    <div class="time"><b id="n"></b><span id="time"></span></div>
+  </div>
+  <input type="range" id="scrub" aria-label="画面帧号" min="0" max="1" value="0">
+  <div class="transport">
+    <button class="solid" id="play" disabled>播放</button>
+    <button id="prev">前一帧</button>
+    <button id="next">后一帧</button>
+    <button id="loop" aria-pressed="false">循环此处</button>
+  </div>
+  <div class="block">
+    <div class="row"><h2>镜头</h2><small>点选起幅</small></div>
+    <nav id="chapters" aria-label="跳至镜头"></nav>
+  </div>
+  <div class="block">
+    <div class="row"><h2>动作落点</h2><small>点选关键帧</small></div>
+    <nav id="marks" aria-label="跳至动作"></nav>
+  </div>
+</section>
+<aside>
+  <div class="row"><h2>声画衔接</h2><button class="bare" id="reset">恢复初始设置</button></div>
+  <div class="switch" role="group" aria-label="试听版本">
+    <button id="cut" aria-pressed="false"><b>A</b>贴画面切</button>
+    <button id="foley" aria-pressed="true"><b>B</b>拟音版</button>
+  </div>
+  <p id="modeInfo" class="hint"></p>
+  <div id="sliders">
+    <div class="slider">
+      <div class="row"><label for="lead">转轮声提前进入<span>0 至 24 帧</span></label><output id="leadOut" for="lead"></output></div>
+      <input type="range" id="lead" min="0" max="24" step="1" value="12">
+    </div>
+    <div class="slider">
+      <div class="row"><label for="tail">转轮声延后退出<span>0 至 24 帧</span></label><output id="tailOut" for="tail"></output></div>
+      <input type="range" id="tail" min="0" max="24" step="1" value="16">
+    </div>
+    <div class="slider">
+      <div class="row"><label for="offset">刮削声偏移<span>负值提前，正值延后</span></label><output id="offsetOut" for="offset"></output></div>
+      <input type="range" id="offset" min="-12" max="12" step="1" value="0">
+    </div>
+  </div>
+  <p id="rangeInfo"></p>
+  <div class="mixer">
+    <div class="row"><h2>四轨监听</h2><button class="bare" id="clear">恢复全轨</button></div>
+    <div id="tracks"></div>
+    <p class="hint">点波形定位。各轨单独放大显示，细线标出剪口。独听可多选，静音优先。导出只记录 B 版的三个帧数。</p>
+    <p id="feedback" role="status"></p>
+  </div>
+</aside>
+</main>
+<footer>空格播放或暂停，左右方向键逐帧查看。循环范围取当前位置前后各 30 帧。画面使用同目录的 film.mp4，声音只来自内置分轨。浏览器跳转和音频设备会有延迟，精确同步以渲染后的检查为准。</footer>
+</div>
+<script>
+'use strict';
+const data=__STUDIO_DATA__;
+const $=id=>document.getElementById(id),video=$('movie'),transport=$('play');
+const keys=['room','wheel','hands','edge'],titles=['环境','转轮','双手','刮削'];
+const rate=48000,step=2002,fade=6*step,frames=data.frames,samples=frames*step,duration=samples/rate;
+const timeline=[0,...data.cuts],limits=['lead','tail','offset'];
+const initial={lead:12,tail:16,offset:0},neutral={lead:0,tail:0,offset:0};
+const audio={},levels={},meters={},mute=new Set(),solo=new Set();
+let plan={...initial},straight=false,ready=false,context=null,output=null;
+let n=0,section=-1,loopRange=null,refresh=0,tickId=0,slips=0,starting=false;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const frameAt=t=>clamp(Math.floor(t*rate/step+1e-5),0,frames-1);
+const timeAt=f=>f*step/rate;
+const signed=v=>v>0?'+'+v:String(v);
+const active=()=>straight?neutral:plan;
+const heard=k=>!mute.has(k)&&(!solo.size||solo.has(k));
+function press(b,on){b.setAttribute('aria-pressed',String(on))}
+function message(text){$('feedback').textContent=text}
+function fail(text){$('notice').hidden=false;$('notice').textContent=text;transport.disabled=true;ready=false}
+function button(label,handle){
+  const b=document.createElement('button');b.textContent=label;b.onclick=handle;return b
+}
+function indexed(label,prefix,frame){
+  const b=button(label,()=>jump(frame));
+  const small=document.createElement('span');small.textContent=prefix;b.prepend(small);return b
+}
+const chapters=timeline.map((f,i)=>{
+  const b=indexed(data.names[i],String(i+1).padStart(2,'0'),f);
+  b.title='N'+f;$('chapters').append(b);return b
+});
+for(const mark of data.marks)$('marks').append(indexed(mark.text,'N'+mark.n,mark.n));
+$('scrub').max=frames-1;
+function readWav(text,k){
+  const binary=atob(text),bytes=new Uint8Array(binary.length);
+  for(let i=0;i<bytes.length;i++)bytes[i]=binary.charCodeAt(i);
+  const v=new DataView(bytes.buffer),u16=i=>v.getUint16(i,true),u32=i=>v.getUint32(i,true);
+  if(binary.slice(0,4)!=='RIFF'||binary.slice(8,12)!=='WAVE')throw Error('无法读取 '+k+' 的 WAV 文件');
+  let fmt=0,pos=0,size=0;
+  for(let p=12;p+8<=bytes.length;){
+    const id=binary.slice(p,p+4),len=u32(p+4);
+    if(p+8+len>bytes.length)throw Error(k+' 的声音数据不完整');
+    if(id==='fmt '&&len>=16)fmt=p+8;
+    if(id==='data'){pos=p+8;size=len}
+    p+=8+len+(len%2)
+  }
+  if(!fmt||!pos||u16(fmt)!==1||u16(fmt+2)!==2||u32(fmt+4)!==rate||
+    u16(fmt+12)!==4||u16(fmt+14)!==16||size!==samples*4)
+    throw Error(k+' 需要与画面等长的 48 kHz 双声道 PCM16 WAV');
+  const b=new AudioBuffer({numberOfChannels:2,length:samples,sampleRate:rate});
+  const left=b.getChannelData(0),right=b.getChannelData(1),peaks=new Float32Array(frames);
+  let high=.00001;
+  for(let f=0,j=0;f<frames;f++){
+    let peak=0;
+    for(let z=0;z<step;z++,j++){
+      left[j]=v.getInt16(pos+j*4,true)/32768;
+      right[j]=v.getInt16(pos+j*4+2,true)/32768;
+      peak=Math.max(peak,Math.abs(left[j]),Math.abs(right[j]))
+    }
+    peaks[f]=peak;high=Math.max(high,peak)
+  }
+  for(let f=0;f<frames;f++)peaks[f]/=high;
+  levels[k]=peaks;audio[k]=b
+}
+// The end of the wheel region is exclusive. The last point is the zero at the boundary.
+const up=new Float32Array(fade+1),down=new Float32Array(fade+1);
+for(let i=0;i<=fade;i++){
+  up[i]=Math.sin(Math.PI*.5*i/fade)**2;down[i]=Math.cos(Math.PI*.5*i/fade)**2
+}
+down[fade]=0;
+function bounds(){
+  const q=active();return [(data.first-q.lead)*step,(data.stop+q.tail)*step]
+}
+function envelope(s,a,b){
+  if(s<a||s>=b)return 0;
+  if(s<a+fade)return up[s-a];
+  if(s>=b-fade)return down[s-b+fade];
+  return 1
+}
+// Start halfway through a fade on a seek, with exactly the corresponding sample gain.
+function wheelAutomation(param,t,start){
+  const [a,b]=bounds();
+  param.setValueAtTime(envelope(start,a,b),t);
+  for(const [first,curve] of [[a,up],[b-fade,down]]){
+    const j=Math.max(0,start-first);
+    if(j>=fade)continue;
+    param.setValueCurveAtTime(curve.subarray(j),t+Math.max(0,first-start)/rate,(fade-j)/rate)
+  }
+}
+function silence(){
+  if(!output)return;
+  const t=context.currentTime,old=output;
+  output=null;old.bus.gain.cancelScheduledValues(t);
+  old.bus.gain.setValueAtTime(old.bus.gain.value,t);old.bus.gain.linearRampToValueAtTime(0,t+.006);
+  old.sources.forEach(src=>src.stop(t+.007))
+}
+function playAudio(){
+  if(!context||context.state!=='running'||video.paused||video.seeking||video.ended||video.readyState<2)return;
+  silence();
+  const t=context.currentTime,start=clamp(Math.round(video.currentTime*rate),0,samples);
+  const bus=context.createGain();bus.connect(context.destination);
+  bus.gain.setValueAtTime(0,t);bus.gain.linearRampToValueAtTime(1,t+.006);
+  output={bus,t,start,sources:[],gains:{}};slips=0;
+  for(const k of keys){
+    const shift=k==='edge'?active().offset*step:0;
+    const skip=Math.max(0,start-shift);
+    if(skip>=samples)continue;
+    const at=t+Math.max(0,shift-start)/rate;
+    const src=context.createBufferSource(),level=context.createGain();
+    src.buffer=audio[k];level.gain.value=heard(k)?1:0;
+    if(k==='wheel'){
+      const g=context.createGain();wheelAutomation(g.gain,t,start);src.connect(g);g.connect(level)
+    }else src.connect(level);
+    level.connect(bus);output.gains[k]=level.gain;
+    const length=Math.min(samples-skip,samples-Math.max(start,shift));
+    if(length>0){src.start(at,skip/rate,length/rate);output.sources.push(src)}
+  }
+}
+function paint(){
+  if(!levels.edge)return;
+  const [a,b]=bounds(),q=active();
+  for(const k of keys){
+    const canvas=meters[k].canvas,scale=Math.min(2,window.devicePixelRatio||1);
+    const w=canvas.width=Math.max(1,Math.round(canvas.clientWidth*scale)),h=canvas.height=Math.round(canvas.clientHeight*scale);
+    const ctx=canvas.getContext('2d'),swap=k==='edge'?q.offset:0;
+    ctx.fillStyle='#eee6d9';ctx.fillRect(0,0,w,h);
+    if(k==='wheel'){
+      ctx.fillStyle='#e7c9b1';ctx.fillRect(a*w/samples,0,(b-a)*w/samples,h)
+    }
+    ctx.fillStyle=k==='wheel'?'#8b432d':'#3a5751';
+    for(let x=0;x<w;x++){
+      let peak=0;
+      for(let f=Math.floor(x*frames/w);f<Math.ceil((x+1)*frames/w)&&f<frames;f++){
+        const val=levels[k][f-swap]||0;
+        peak=Math.max(peak,k==='wheel'?val*envelope(f*step+step/2,a,b):val)
+      }
+      const height=Math.max(1,Math.round(peak*h*.88));
+      ctx.fillRect(x,Math.floor((h-height)*.5),1,height)
+    }
+    ctx.fillStyle='#1f2c2b45';for(const c of data.cuts)ctx.fillRect(Math.floor(c*w/frames),0,Math.ceil(scale),h)
+  }
+}
+function monitor(){
+  for(const k of keys){
+    const m=meters[k];press(m.mute,mute.has(k));press(m.solo,solo.has(k));
+    m.row.classList.toggle('off',!heard(k));
+    const g=output&&output.gains[k];
+    if(g)g.setTargetAtTime(heard(k)?1:0,context.currentTime,.004)
+  }
+  message(keys.some(heard)?'':'所有声轨都已关闭，点“恢复全轨”重新监听。')
+}
+for(const [i,k] of keys.entries()){
+  const row=document.createElement('div'),name=document.createElement('strong'),holder=document.createElement('div');
+  row.className='track';row.id=k;name.textContent=titles[i];holder.className='wave';
+  const canvas=document.createElement('canvas');holder.append(canvas);
+  canvas.setAttribute('aria-label',titles[i]+'，点击波形定位');
+  canvas.onclick=e=>{const box=canvas.getBoundingClientRect();jump(Math.floor((e.clientX-box.left)/box.width*frames))};
+  const m=meters[k]={row,canvas};row.append(name,holder);
+  for(const [set,id,text] of [[mute,'mute','静音'],[solo,'solo','独听']]){
+    const btn=m[id]=button(text,()=>{if(set.has(k))set.delete(k);else set.add(k);monitor()});
+    btn.setAttribute('aria-label',titles[i]+text);btn.className=id;row.append(btn)
+  }
+  $('tracks').append(row)
+}
+$('clear').onclick=()=>{mute.clear();solo.clear();monitor()};
+function showFrame(f){
+  n=clamp(Math.round(f),0,frames-1);
+  const i=timeline.filter(c=>n>=c).length-1;
+  if(section!==i){
+    section=i;
+    chapters.forEach((b,j)=>b.setAttribute('aria-current',String(j===i)));
+    $('position').textContent=String(i+1).padStart(2,'0')+'　'+data.names[i]
+  }
+  $('scrub').value=n;
+  $('n').textContent='N'+n;
+  $('time').textContent=timeAt(n).toFixed(2)+' / '+duration.toFixed(2)+' 秒';
+  $('tracks').style.setProperty('--cursor',(n+.5)*100/frames+'%')
+}
+function version(){
+  const q=active();
+  press($('cut'),straight);press($('foley'),!straight);
+  $('sliders').classList.toggle('compare',straight);
+  $('modeInfo').textContent=straight?'转轮随画面进入和退出，刮削保持原位。切回 B 版继续调整。':'两版转轮声都用 6 帧淡入淡出。试着让声音先于画面出现。';
+  for(const id of limits){
+    const v=q[id];$(id).value=v;$(id).disabled=straight;
+    $(id+'Out').textContent=(id==='offset'?signed(v):String(v))+' 帧 · '+Math.round(timeAt(Math.abs(v))*1000)+' ms'
+  }
+  const [a,b]=bounds();
+  $('rangeInfo').textContent='转轮从 N'+a/step+' 淡入，到 N'+b/step+' 静音。刮削'+
+    (q.offset===0?'在原位。':(q.offset>0?'延后':'提前')+Math.abs(q.offset)+' 帧。');
+  cancelAnimationFrame(refresh);refresh=requestAnimationFrame(()=>{paint();if(!video.paused)playAudio()})
+}
+for(const k of limits)$(k).oninput=()=>{plan[k]=Number($(k).value);version()};
+$('cut').onclick=()=>{straight=true;version()};
+$('foley').onclick=()=>{straight=false;version()};
+$('reset').onclick=()=>{plan={...initial};straight=false;version()};
+$('save').onclick=()=>{
+  const link=document.createElement('a');link.download='sound.json';
+  const {lead,tail,offset}=plan;
+  link.href=URL.createObjectURL(new Blob([JSON.stringify({lead,tail,offset},null,2)+'\n'],{type:'application/json'}));
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  message('已请求导出 sound.json，只包含 B 版的三个帧数。')
+};
+function cancelLoop(){loopRange=null;press($('loop'),false);$('loop').textContent='循环此处'}
+function pause(){
+  video.pause();silence();cancelAnimationFrame(tickId);transport.textContent='播放'
+}
+function jump(f){
+  cancelLoop();pause();showFrame(f);
+  if(video.readyState)video.currentTime=timeAt(n)+.0002
+}
+function tick(){
+  cancelAnimationFrame(tickId);
+  if(video.paused||video.ended)return;
+  if(!video.seeking){
+    const t=video.currentTime;
+    if(loopRange&&t>=timeAt(loopRange[1])){
+      silence();showFrame(loopRange[0]);video.currentTime=timeAt(loopRange[0])+.0002
+    }else{
+      showFrame(frameAt(t));
+      if(output){
+        const now=output.start/rate+context.currentTime-output.t;
+        slips=Math.abs(now-t)>.085?slips+1:0;
+        if(slips>=4)playAudio()
+      }
+    }
+  }
+  tickId=requestAnimationFrame(tick)
+}
+async function start(){
+  if(!ready||starting)return;
+  starting=true;
+  try{
+    if(!context)context=new AudioContext({sampleRate:rate,latencyHint:'interactive'});
+    if(context.state!=='running')await context.resume();
+    if(video.ended)video.currentTime=timeAt(loopRange?loopRange[0]:0)+.0002;
+    video.muted=true;await video.play()
+  }catch(e){
+    if(e.name!=='AbortError')message('无法播放。请在新版 Edge 或 Chrome 中打开，确认已允许播放声音。')
+  }finally{starting=false}
+}
+function toggle(){if(video.paused)start();else pause()}
+$('loop').onclick=()=>{
+  if(loopRange){cancelLoop();return}
+  const a=Math.max(0,n-30),b=Math.min(frames,n+31);
+  loopRange=[a,b];press($('loop'),true);$('loop').textContent='退出循环';
+  silence();video.currentTime=timeAt(a)+.0002;showFrame(a);start()
+};
+transport.onclick=video.onclick=toggle;
+$('prev').onclick=()=>jump(n-1);$('next').onclick=()=>jump(n+1);
+$('scrub').oninput=e=>jump(Number(e.target.value));
+video.onplaying=()=>{transport.textContent='暂停';playAudio();tick()};
+video.onseeking=video.onwaiting=silence;
+video.onseeked=()=>{if(!video.paused&&!output)playAudio()};
+video.onpause=()=>{silence();transport.textContent='播放';cancelAnimationFrame(tickId)};
+video.onended=()=>{
+  if(loopRange){
+    video.currentTime=timeAt(loopRange[0])+.0002;start()
+  }else{pause();showFrame(frames-1)}
+};
+video.onerror=()=>fail('无法打开视频。请将 film.mp4 放在拟音页同一目录，并用支持 H.264 的浏览器重试。');
+video.onloadeddata=()=>{
+  if(!audio.edge)return;
+  ready=true;transport.disabled=false;$('notice').hidden=true;
+  if(n>0)video.currentTime=timeAt(n)+.0002;
+  if(Math.abs(video.duration-duration)>timeAt(1))message('视频和声音长度不一致，请确认使用配套的 film.mp4。')
+};
+window.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)toggle()}
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();jump(n+(e.key==='ArrowLeft'?-1:1))}
+});
+window.addEventListener('resize',paint);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+try{
+  if(data.movie!=='film.mp4'||data.fps!=='24000/1001'||data.names.length!==timeline.length)
+    throw Error('请使用配套的视频和镜头表。');
+  for(const k of keys){readWav(data.tracks[k],k);delete data.tracks[k]}
+  monitor();showFrame(0);version();video.muted=true;video.src=data.movie;
+}catch(e){fail(e.message)}
+</script>
+</body>
+</html>
