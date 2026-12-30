@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>借一点光 · 定格摄影表</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1440px;padding:24px 3vw;background:#0d2332;color:#fff0ca;font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}h1{margin:0;font-size:clamp(26px,3.1vw,43px)}h2{margin:0;font-size:19px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding-bottom:20px;border-bottom:1px solid #49747b}small,footer{color:#b0cfce;font-size:14px}strong,b,output{color:#ffbf73}p{margin:9px 0}button,select{font:inherit;color:inherit;background:#143745;border:1px solid #49747b;padding:7px 12px;border-radius:6px;cursor:pointer;touch-action:manipulation}button:hover,select:hover{background:#285564}button:disabled{opacity:.5}button.primary{background:#ffbf73;color:#183342;font-weight:650}button:focus-visible,select:focus-visible{outline:3px solid #fdd980}.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:18px 0}canvas{display:block;width:100%;border-radius:6px;margin:12px 0}section{min-width:0}.ruler{display:flex;gap:1px;height:24px;margin:10px 0}.ruler i{flex:1;background:#315563}.ruler .hot{background:#f1a34e}.ruler .now{box-shadow:inset 0 0 0 2px #fff8d8}.ruler i:nth-child(odd){border-top:2px solid #6a999a}.ruler i.hot{border-top:none}.ruler i:nth-child(10n){border-right:1px solid #9fc0bd}.info{font-variant-numeric:tabular-nums}input{accent-color:#ffbf73}#frame{width:100%;margin:12px 0 20px}.group{display:flex;gap:7px;flex-wrap:wrap;align-items:center}#guide{padding:12px 15px;background:#153846;border-left:4px solid #f2af6a}footer{margin-top:17px}#num{font-size:22px}
+@media(max-width:760px){body{padding:14px}.grid{grid-template-columns:1fr;gap:12px;margin:10px 0}header{padding-bottom:8px}.ruler{height:13px;margin:5px 0}canvas{margin:6px 0}select,button{padding:6px 9px;font-size:14px}#guide{font-size:14px;padding:9px}h2{font-size:16px}.info{font-size:14px}#frame{margin-bottom:9px}}
+</style>
+<header><div><small>借一点光　 /　剪纸定格</small><h1>鼻尖上的半秒</h1></div><div class="group"><button data-j="128">碰鼻</button><button data-j="136">停住</button><button data-j="148">睁眼</button><button data-j="160">起飞</button></div></header>
+<div class="grid">
+<section><div class="row"><select id="mode" aria-label="左侧曝光方式"><option value="triple">每张留三帧</option><option value="double">每张留两帧</option><option value="single">每帧换一张</option></select><strong id="p0"></strong></div><canvas id="c0" width="640" height="360"></canvas><div class="ruler" id="r0"></div><div class="info" id="t0"></div></section>
+<section><div class="row"><h2>成片 · 按动作换节奏</h2><strong id="p1"></strong></div><canvas id="c1" width="640" height="360"></canvas><div class="ruler" id="r1"></div><div class="info" id="t1"></div></section>
+</div>
+<div class="row"><b id="num"></b><label><input type="checkbox" id="ghost"> 叠看上一张不同姿势</label></div>
+<input id="frame" type="range" min="114" max="173" value="128" aria-label="成片帧">
+<nav><div class="group"><button id="prev">上一帧</button><button id="play" class="primary">播放</button><button id="next">下一帧</button><select id="rate" aria-label="速度"><option value="6">¼ 速</option><option value="12">½ 速</option><option value="24">原速</option></select></div><button id="save">保存两幅对照图</button></nav>
+<p id="guide"></p><footer>原片 24 fps，截取 N114–173。N 是播放帧，P 是取用的姿势编号。橙色区间表示同一姿势占用的帧。间距按纸偶两个定位点计算，单位为原画像素。使用左右方向键逐帧检查。离线预览无声。</footer>
+<script>
+const d=__STUDIO_DATA__, $=id=>document.getElementById(id), slider=$('frame');
+let start=0, clock=0, active=false;
+const pics=d.poses.map(p=>{const im=new Image();im.src='data:image/jpeg;base64,'+p.src;return im});
+for(let j=0;j<2;j++)for(let k=0;k<pics.length;k++)$('r'+j).append(document.createElement('i'));
+function panel(j,style,i){
+ const map=d.times[style],p=map[i],q=d.poses[p-d.start],ctx=$('c'+j).getContext('2d');
+ ctx.drawImage(pics[p-d.start],0,0);let f=map.indexOf(p),last=map.lastIndexOf(p);
+ if($('ghost').checked&&f>0){ctx.globalAlpha=.32;ctx.drawImage(pics[map[f-1]-d.start],0,0);ctx.globalAlpha=1}
+ $('p'+j).textContent='P'+p+' · 留 '+(last-f+1)+' 帧';
+ $('t'+j).textContent=(q.eye?'闭眼':'睁眼')+'　'+(q.gap===0?'接触中':'间距 '+q.gap.toFixed(1)+' px');
+ Array.from($('r'+j).children).forEach((e,k)=>{e.className=(map[k]===p?'hot ':'')+(i===k?'now':'');e.style.marginRight=map[k]===map[k+1]?'-1px':''});
+ return q
+}
+function show(n){
+ slider.value=n;n=Number(slider.value);
+ const i=n-d.start,a=panel(0,$('mode').value,i),b=panel(1,'mixed',i);
+ $('prev').disabled=n===d.start;$('next').disabled=n===d.stop-1;
+ $('num').textContent='N'+n+'　'+(n/24).toFixed(3)+' 秒';
+ $('guide').textContent=a.gap!==b.gap&&(!a.gap||!b.gap)?'同一帧，一边还在接触，另一边已有空隙。看看两边实际采用的 P 编号。':a.eye!==b.eye?'同一帧，一边睁眼，一边仍闭着眼。试试换成每张留两帧。':n<128?'按下一帧，看两点距离怎样越来越小。亮光可能先连在一起。':n<136?'虫身随着鼻尖一起回弹。检查定位点，避免分开移动造成滑动。':n<148?'成片留住 P136 共 12 帧。打开叠看，观察此前一张不同姿势。':n<160?'先睁眼，再放开。这两次变化之间留了半秒。':'起飞后，换一种留帧方式，看看光点每次跳多远。'
+}
+function pause(){active=false;cancelAnimationFrame(clock);$('play').textContent='播放'}
+function go(n){pause();show(n)}
+function tick(t){if(!active)return;const n=Math.floor((t-start)*Number($('rate').value)/1000)+d.start;if(n>=d.stop){go(d.stop-1);return}show(n);clock=requestAnimationFrame(tick)}
+function play(){if(active){pause();return}if(+slider.value>=d.stop-1)show(d.start);start=performance.now()-(+slider.value-d.start)*1000/Number($('rate').value);active=true;$('play').textContent='暂停';clock=requestAnimationFrame(tick)}
+Promise.all(pics.map(im=>im.decode())).then(()=>{
+ show(128);slider.oninput=()=>go(+slider.value);$('mode').onchange=$('ghost').onchange=()=>go(+slider.value);$('rate').onchange=pause;
+ $('prev').onclick=()=>go(+slider.value-1);$('next').onclick=()=>go(+slider.value+1);$('play').onclick=play;
+ document.querySelectorAll('[data-j]').forEach(el=>el.onclick=()=>go(+el.dataset.j));
+ document.onkeydown=e=>{if(e.target.tagName==='SELECT')return;if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();go(+slider.value+(e.key==='ArrowRight'?1:-1))}};
+ $('save').onclick=()=>{pause();const out=document.createElement('canvas');out.width=1328;out.height=470;const x=out.getContext('2d');x.fillStyle='#0d2332';x.fillRect(0,0,1328,470);x.fillStyle='#fff0ca';x.font='21px sans-serif';
+ for(let j=0;j<2;j++){const l=16+656*j;x.drawImage($('c'+j),l,60);x.fillText((j?'成片':$('mode').selectedOptions[0].text)+'　'+$('p'+j).textContent,l,39);x.fillText('N'+slider.value+'　'+$('t'+j).textContent+($('ghost').checked?'　叠影开启':''),l,451)}
+ const a=document.createElement('a');a.href=out.toDataURL('image/png');a.download='N'+slider.value+'.png';a.click()}
+}).catch(()=>{$('guide').textContent='图片解码失败，请重新生成页面。'});
+</script></html>

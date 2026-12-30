@@ -6,6 +6,7 @@
 
 | 想学什么 | 入口 | 实际能做什么 |
 |---|---|---|
+| 剪纸定格 | [借一点光](references/paper.md) · [12 秒短片](references/paper.mp4) · [打印纸样](assets/paper-fox.svg) | 学习关节、叠影和多层横移，用摄影表安排停顿，也能检查和渲染自己的照片 |
 | 建筑和室内摄影 | [门外的光](references/atrium.md) · [六镜](references/atrium.jpg) · [双画面视频](references/atrium-camera.mp4) · [校正对照](references/atrium-lines.jpg) | 比较推进、变焦、横移、仰摇与镜头偏移。直接试[三维机位](assets/atrium.blend)，或用自己的楼房截图标两条竖线，量出实际取景损失 |
 | 气象与地图动画 | [慢下来的风眼](references/drift.md) · [时间对照](references/drift.jpg) · [卫星机位](references/drift-eye.jpg) | 用卫星图和 15 条历史路径记录制作 34 秒竖片、离线地图和两种机位对照。用[时间表工具](scripts/drift_timing.py)处理自己的 UTC 事件 |
 | 运动变速 | [林间一跃](references/ramp.md) · [六镜实拍](references/ramp.jpg) · [侧面腾空](references/ramp-speed.jpg) | 保持切点和关键动作不动，比较三种速度分配，按源帧重排拟音。也能用[自己的片段](scripts/ramp_own.py) |
@@ -26,6 +27,17 @@
 ![纽约四景的十二个参考画面，馆藏来自美国国会图书馆](references/city.jpg)
 
 ![月相动画的八个参考位置。处理自 NASA SVS 的 CGI Moon Kit，LRO / LROC / LOLA 及 ASU 数据](references/lunar.jpg)
+
+## 把萤火虫留在鼻尖半秒
+
+![纸狐狸的触碰与反应](references/paper.jpg)
+
+在仓库根目录运行以下命令，生成离线对照。打开 compare/index.html，先点“碰鼻”，再点“睁眼”。左边每张留三帧，右边按动作调整。换自己的照片拍摄或想重渲成片，见[详细教程](references/paper.md)。
+
+~~~powershell
+python -m pip install numpy pillow opencv-python
+python -B scripts/paper_compare.py compare
+~~~
 
 ## 同一扇门，五种机位
 
