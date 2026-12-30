@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>手卷取景台</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f0e4;color:#173b38;font:16px/1.5 "Microsoft YaHei",system-ui,sans-serif;margin:auto;max-width:1440px;padding:18px 3vw 45px}h1,h2,p,figure{margin:0}h1{font:600 clamp(28px,3vw,40px)/1.4 "Noto Serif SC",STSong,SimSun,serif;letter-spacing:.07em}h2{font-size:19px}
+header,nav,.line,figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{padding-bottom:12px;border-bottom:1px solid #c3bca9}button,input{font:inherit}button{padding:8px 14px;border:1px solid #9b9f8d;background:#faf7ee;color:inherit;cursor:pointer;border-radius:4px;touch-action:manipulation}
+button[aria-pressed=true],button.solid{background:#1b4843;color:white;border-color:#1b4843}
+button.accent{background:#9b4230;color:white;border-color:#9b4230}button:hover,button:focus-visible{outline:2px solid #d89a54;outline-offset:2px}
+small,footer,details{font-size:14px;color:#52655f}output{font:600 15px/1.5 Consolas,monospace;color:#933924}#map{display:block;width:100%;margin:13px auto;max-height:32vh;object-fit:contain;background:#e4dece;cursor:crosshair}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}#tabs button{flex:1 0 auto;padding:6px 12px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(286px,.85fr);gap:22px}figcaption{margin-bottom:8px}
+canvas.zoom{display:block;width:100%;aspect-ratio:5/6;border:1px solid #9a9985}#main{cursor:grab;touch-action:none}#main.spot{cursor:crosshair}#main:active{cursor:grabbing}
+#control{padding:14px 17px;border:1px solid #bab8a6;background:#faf7ef}#caption{font:600 23px/1.65 "Noto Serif SC",STSong,SimSun,serif;min-height:44px}#control p,#control small{display:block;margin:7px 0}input[type=range]{width:100%;accent-color:#a64632;cursor:pointer;vertical-align:middle;margin:8px 0}
+label{display:block;margin:9px 0 0}input[type=text]{padding:5px;width:100%;color:inherit;border:1px solid #c1baa8;background:white;border-radius:3px}
+#edit{margin-top:13px;border-top:1px solid #c3bca9;padding-top:10px}#edit button{padding:6px 10px}.hint{display:block;margin-top:10px}#msg{color:#983522;overflow-wrap:anywhere}
+details{margin-top:19px;border-top:1px solid #bab8a6;padding:15px 0}details p{margin:9px 0}summary{cursor:pointer;color:#20423e;font-size:16px}footer{margin-top:2px}code{overflow-wrap:anywhere}
+@media(max-width:990px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}#control{grid-column:1/-1}#control{padding:12px}#caption{min-height:32px}body{padding:13px}#tabs{gap:5px}#tabs button{font-size:14px}button{font-size:14px;padding:7px 10px}h2{font-size:17px}}
+@media(max-width:580px){#tabs{display:grid;grid-template-columns:repeat(3,1fr)}figcaption{font-size:14px;gap:1px}output,small{font-size:12px}main{gap:8px}#caption{font-size:19px}#tabs button{padding:5px}#map{margin:11px 0}#tabs{margin-bottom:9px}}
+</style></head><body>
+<header><div><small id="credit"></small><h1 id="title"></h1></div>
+<nav><button id="play" class="solid">预览运镜</button><button id="reset">重置本镜</button><button id="save" class="accent">导出镜头表</button></nav></header>
+<canvas id="map" aria-label="上方全图，点击主框以外区域可选最近的标记"></canvas><nav id="tabs"></nav>
+<main><figure><figcaption><strong>分镜取景</strong><output id="label1"></output></figcaption>
+<canvas class="zoom" id="main" width="600" height="720" aria-label="拖动画面改构图，选标记后点要看的物体"></canvas></figure>
+<figure><figcaption><strong>等速横移</strong><output id="label2"></output></figcaption>
+<canvas class="zoom" id="baseline" width="600" height="720" aria-label="同一总时长下等速横移"></canvas></figure>
+<aside id="control">
+<div class="line"><h2 id="section"></h2><output id="time"></output></div>
+<p id="caption"></p>
+<input type="range" aria-label="成片帧号" id="scrub" min="0" max="674" value="35">
+<div class="line"><nav><button id="prev">前一帧</button><button id="next">后一帧</button></nav><button id="cross" aria-pressed="true">显示标记</button></div>
+<small id="stat"></small>
+<div id="edit">
+<div class="line"><strong>调整本镜</strong><nav><button id="ka">起幅</button><button id="kb">落幅</button><button id="tag">标记</button></nav></div>
+<label class="line" for="width"><span>取景宽度</span><output id="unit"></output></label>
+<input id="width" type="range" min="900" max="1940" step="1" aria-label="取景宽度">
+<small id="guide">选择起幅或落幅后拖动左图，滑杆调整取景宽度。点标记再点画中目标。</small>
+<label for="words">镜头文字</label><input id="words" type="text" maxlength="28">
+<details><summary>改镜长、片名与署名</summary>
+<label for="short">本镜标题</label><input type="text" maxlength="8" id="short">
+<label for="span">本镜帧数，每秒 25 帧</label><input id="span" type="number" min="25" max="750" step="1">
+<label for="name">片名</label><input type="text" maxlength="10" id="name">
+<label for="author">作者、画名与年代</label><input type="text" maxlength="22" id="author">
+<label for="museum">来源与馆藏号</label><input type="text" maxlength="45" id="museum">
+<p>修改只影响导出的取景方案。请保留真实图源信息。改镜长后需用新表重新对齐声音。</p>
+</details><p id="msg" role="alert"></p>
+</div></aside></main>
+<details><summary>怎样读图、改机位和重新渲染</summary>
+<p>顶部深红框是分镜取景范围，青白虚线框是等速横移范围。左框始终跟着本镜的目标，右框固定宽度和高度，从第一镜起点沿直线移到最后一镜的终点。两版总时长相同，景别与高度不同。点击全景选横向位置最近的标记。压缩预览只用来决定构图，渲染脚本会读取完整原图。</p>
+<p>左侧的数字统计本镜内目标处于中央区域的帧数。右侧统计同一个目标在整条等速横移内处于中央区域的帧数。中央区域是画面横、纵各 20% 到 80% 之间。虚线框、圆圈和这些数字都是观察辅助。</p>
+<p>点起幅或落幅，拖动左图。目标接近边缘时会限制拖动。缩放时保留目标在画面中的相对位置，遇到图边界会再调整。要换成附近的物体，点标记再点左图。新标记要能同时落在两个取景框内。点击重置本镜可撤销该镜的调整。</p>
+<p>导出仅含镜头表和原图校验值。回到 Skill 根目录用 <code>python -B scripts/scroll.py render new-cut --plan tour.json --font C:\Windows\Fonts\NotoSerifSC-VF.ttf</code>。自选图追加 <code>--image own.jpg</code>。文字更改后需更新自己的配音。页面无网络请求，也不保存关页前尚未导出的更改。</p></details>
+<footer id="source"></footer>
+<script>
+'use strict';
+const data=__STUDIO_DATA__,copy=o=>JSON.parse(JSON.stringify(o)),p=copy(data.plan),$=id=>document.getElementById(id);
+const art=new Image(),[iw,ih]=p.size,main=$('main'),map=$('map'),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let total,beg;
+function recalc(){
+ total=p.shots.reduce((sum,s)=>sum+s.frames,0);
+ beg=p.shots.map((s,i)=>p.shots.slice(0,i).reduce((a,r)=>a+r.frames,0));
+ $('scrub').max=total-1
+}
+recalc();
+let n=0,index=0,mode='',timer=null,drag=null,visible=true,ready=false;
+const set=(name,ok)=>$(name).setAttribute('aria-pressed',String(ok));
+$('credit').textContent=p.credit;$('title').textContent=p.title+' · 取景台';$('source').textContent=p.source;
+$('scrub').max=total-1;$('width').max=Math.floor(Math.min(iw,ih/1.2));
+const tabs=p.shots.map((s,i)=>{const el=document.createElement('button');el.textContent=String(i+1).padStart(2,'0')+'　'+s.label;
+el.onclick=()=>jump(beg[i]+Math.min(35,Math.floor(s.frames/2)));$('tabs').append(el);return el});
+function box(r,j){
+ let t=clamp((j-r.in_hold)/(r.frames-r.out_hold-1-r.in_hold),0,1);t=t*t*(3-2*t);
+ const a=r.start,b=r.end;return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]*(b[2]/a[2])**t]
+}
+function fixed(f){const w=Math.min(1540,ih/1.2,iw),a=clamp(p.shots[0].start[0],w/2,iw-w/2),b=clamp(p.shots.at(-1).end[0],w/2,iw-w/2);return [a+(b-a)*f/(total-1),ih/2,w]}
+function project(r,b){return [.5+(r.mark[0]-b[0])/b[2],.5+(r.mark[1]-b[1])/(1.2*b[2])]}
+function inside(r,b){return project(r,b).every(q=>q>=.2&&q<=.8)}
+function panel(c,r,b,col){
+ let [x,y,w]=b,ctx=c.getContext('2d'),kx=art.width/iw,ky=art.height/ih;ctx.imageSmoothingQuality='high';
+ ctx.drawImage(art,(x-w/2)*kx,(y-.6*w)*ky,w*kx,1.2*w*ky,0,0,600,720);
+ if(!visible)return;
+ ctx.strokeStyle='#fff9';ctx.lineWidth=2;ctx.setLineDash([10,8]);ctx.strokeRect(120,144,360,432);ctx.setLineDash([]);
+ const [mx,my]=project(r,b);
+ if(mx<0||mx>1||my<0||my>1)return;
+ ctx.beginPath();ctx.arc(mx*600,my*720,33,0,2*Math.PI);ctx.strokeStyle='#fff5d6';ctx.lineWidth=6;ctx.stroke();ctx.strokeStyle=col;ctx.lineWidth=3;ctx.stroke()
+}
+function show(){
+ if(!ready)return;
+ index=beg.filter(t=>n>=t).length-1;
+ const r=p.shots[index],b=box(r,n-beg[index]),f=fixed(n);
+ panel(main,r,b,'#a63319');panel($('baseline'),r,f,'#126454');
+ const c=map.getContext('2d'),kx=map.width/iw,ky=map.height/ih;
+ c.drawImage(art,0,0,map.width,map.height);
+ for(const [i,bx] of [f,b].entries()){
+  const [x,y,w]=bx;
+  c.lineWidth=4;c.setLineDash(i?[]:[10,5]);c.strokeStyle=i?'#a32e15':'#dafff6';c.strokeRect((x-w/2)*kx,(y-.6*w)*ky,w*kx,1.2*w*ky)
+ }
+ c.setLineDash([]);
+ p.shots.forEach((s,i)=>{c.beginPath();c.arc(s.mark[0]*kx,s.mark[1]*ky,i===index?9:6,0,2*Math.PI);c.fillStyle=i===index?'#ac2e11':'#173d38';c.fill();c.strokeStyle='#fff6d7';c.lineWidth=2;c.stroke()});
+ tabs.forEach((tab,j)=>tab.setAttribute('aria-pressed',String(index===j)));
+ set('ka',mode==='start');set('kb',mode==='end');set('tag',mode==='mark');set('cross',visible);
+ main.classList.toggle('spot',mode==='mark');
+ $('time').textContent='N'+n+'   '+(n/25).toFixed(2)+' s';
+ $('section').textContent=r.label;$('caption').textContent=r.text;$('scrub').value=n;
+ if(document.activeElement!==$('words'))$('words').value=r.text;
+ if(document.activeElement!==$('short'))$('short').value=r.label;
+ if(document.activeElement!==$('span'))$('span').value=r.frames;
+ tabs[index].textContent=String(index+1).padStart(2,'0')+'　'+r.label;
+ $('unit').textContent=Math.round(b[2])+' px';$('width').value=b[2];$('width').disabled=!['start','end'].includes(mode);
+ if(timer===null){
+  let a=0,d=0;
+  for(let i=0;i<r.frames;i++)a+=inside(r,box(r,i));
+  for(let i=0;i<total;i++)d+=inside(r,fixed(i));
+  $('label1').textContent=a+' 帧 · '+(a/25).toFixed(2)+' s';$('label2').textContent=d+' 帧 · '+(d/25).toFixed(2)+' s';
+  let note=index?'入镜时与上一落幅相距 ':'原图横坐标 '+Math.round(b[0]);
+  if(index){const prev=p.shots[index-1],left=project(prev,prev.end),right=project(r,r.start);note+=Math.hypot(900*(left[0]-right[0]),1080*(left[1]-right[1])).toFixed(1)+' px'}
+  $('stat').textContent=note
+ }else{$('stat').textContent='播放中，暂停后更新统计';$('label1').textContent='分镜';$('label2').textContent='对照'}
+}
+function stop(){if(timer!==null)cancelAnimationFrame(timer);timer=null;$('play').textContent='预览运镜'}
+function jump(f,m=''){stop();mode=m;n=clamp(f,0,total-1);$('msg').textContent='';show()}
+$('play').onclick=()=>{if(timer!==null){stop();show();return}mode='';if(n===total-1)n=0;
+ let start=performance.now()-n*40;$('play').textContent='暂停';
+ function play(t){n=clamp(Math.floor((t-start)/40),0,total-1);if(n===total-1)stop();else timer=requestAnimationFrame(play);show()}
+ timer=requestAnimationFrame(play)};
+$('prev').onclick=()=>jump(n-1);$('next').onclick=()=>jump(n+1);$('scrub').oninput=e=>jump(Number(e.target.value));
+$('cross').onclick=()=>{visible=!visible;show()};$('reset').onclick=()=>{p.shots[index]=copy(data.plan.shots[index]);recalc();jump(beg[index])};
+$('ka').onclick=()=>jump(beg[index],'start');$('kb').onclick=()=>jump(beg[index]+p.shots[index].frames-1,'end');
+$('tag').onclick=()=>{visible=true;jump(n,'mark')};
+function bound(x,y,w){
+ const [u,v]=p.shots[index].mark,loX=Math.max(.5*w,u-.459*w),hiX=Math.min(iw-.5*w,u+.459*w),loY=Math.max(.6*w,v-.549*w),hiY=Math.min(ih-.6*w,v+.549*w);
+ if(loX>hiX||loY>hiY)return null;
+ return [clamp(x,loX,hiX),clamp(y,loY,hiY),w]
+}
+$('width').oninput=e=>{
+ const r=p.shots[index],w=Number(e.target.value),[x,y,k]=r[mode],u=r.mark[0],v=r.mark[1],z=bound(u+(x-u)*w/k,v+(y-v)*w/k,w);
+ if(z)r[mode]=z;else $('msg').textContent='画边余量不足，已保留原取景。';show()
+};
+map.onclick=e=>{const b=map.getBoundingClientRect(),s=Math.min(b.width/map.width,b.height/map.height),x=(e.clientX-b.left-(b.width-s*map.width)/2)*iw/(map.width*s);
+ if(x<0||x>iw)return;const i=p.shots.map(z=>Math.abs(x-z.mark[0])).reduce((a,d,i,l)=>d<l[a]?i:a,0);tabs[i].click()};
+main.onpointerdown=e=>{
+ if(!ready)return;const r=p.shots[index],a=main.getBoundingClientRect();
+ if(mode==='mark'){
+  const b=box(r,n-beg[index]),x=Math.round(b[0]+((e.clientX-a.left)/a.width-.5)*b[2]),y=Math.round(b[1]+((e.clientY-a.top)/a.height-.5)*b[2]*1.2);
+  if([r.start,r.end].every(q=>Math.abs(q[0]-x)<=.459*q[2]&&Math.abs(q[1]-y)<=.549*q[2])){r.mark=[x,y];$('msg').textContent='新标记　'+x+'，'+y}
+  else $('msg').textContent='新标记在起幅或落幅外，请先放宽取景。';show();return
+ }
+ if(!mode){$('msg').textContent='先选起幅、落幅或标记。';return}
+ main.setPointerCapture(e.pointerId);drag={b:r[mode].slice(),x:e.clientX,y:e.clientY,w:a.width}
+};
+main.onpointermove=e=>{if(!drag)return;const [x,y,w]=drag.b,v=bound(x-(e.clientX-drag.x)*w/drag.w,y-(e.clientY-drag.y)*w/drag.w,w);if(v)p.shots[index][mode]=v;show()};
+main.onlostpointercapture=main.onpointerup=main.onpointercancel=()=>drag=null;
+$('words').onfocus=()=>{stop();show()};$('words').oninput=e=>{p.shots[index].text=e.target.value;show()};
+$('short').onfocus=$('words').onfocus;$('short').oninput=e=>{p.shots[index].label=e.target.value;show()};
+$('span').onfocus=()=>stop();
+$('span').onchange=e=>{
+ const r=p.shots[index],k=Number(e.target.value),lo=Math.max(25,r.in_hold+r.out_hold+2);
+ if(Number.isInteger(k)&&k>=lo&&k<=750){r.frames=k;recalc();jump(beg[index]+Math.min(35,k-1))}
+ else{e.target.value=r.frames;$('msg').textContent='镜长范围　'+lo+' 到 750 帧'}
+};
+for(const [id,field,holder] of [['name','title','title'],['author','credit','credit'],['museum','source','source']]){
+ $(id).value=p[field];$(id).oninput=e=>{p[field]=e.target.value;$(holder).textContent=e.target.value+(field==='title'?' · 取景台':'')}
+}
+$('save').onclick=()=>{if(p.shots.some(r=>!r.text.trim()||!r.label.trim())||[p.title,p.credit,p.source].some(v=>!v.trim())){$('msg').textContent='请填完镜头文字和来源。';return}
+ const a=document.createElement('a');a.download='tour.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)};
+art.onload=()=>{map.width=2200;map.height=Math.max(1,Math.round(2200*ih/iw));ready=true;jump(Math.min(35,p.shots[0].frames-1))};
+art.onerror=()=>$('msg').textContent='图像读取失败。请重新生成页面。';
+art.src='data:image/jpeg;base64,'+data.image;
+</script></body></html>

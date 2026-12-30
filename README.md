@@ -6,6 +6,7 @@
 
 | 想学什么 | 入口 | 实际能做什么 |
 |---|---|---|
+| 博物馆与手卷导赏 | [循红入画](references/scroll.md) · [27 秒无声预览](references/scroll.mp4) · [六镜图](references/scroll.jpg) · [取景表](references/scroll.json) | 从吴彬《迎春图》中找六处红衣，逐帧比较等速横移与分镜取景，换自己的长图试剪 |
 | 台球与赛事回放 | [一库入袋](references/cushion.md) · [16 秒成片](references/cushion.mp4) · [可编辑球台](assets/cushion.blend) · [两组切点](references/cushion-cuts.jpg) | 看同一杆球的俯拍与慢放，比较切换机位时的球心位移。也能导入自己的帧号表检验同步 |
 | 水下摄影与调色 | [光从哪边来](references/depth.md) · [跟拍四帧](references/depth-camera.jpg) · [三栏对照](references/depth.jpg) | 观察背景位移，比较六镜的调色与拟音。可导入自己的截图、导出 33³ LUT 或处理一段视频 |
 | 剪纸定格 | [借一点光](references/paper.md) · [12 秒短片](references/paper.mp4) · [打印纸样](assets/paper-fox.svg) | 学习关节、叠影和多层横移，用摄影表安排停顿，也能检查和渲染自己的照片 |
@@ -29,6 +30,15 @@
 ![纽约四景的十二个参考画面，馆藏来自美国国会图书馆](references/city.jpg)
 
 ![月相动画的八个参考位置。处理自 NASA SVS 的 CGI Moon Kit，LRO / LROC / LOLA 及 ASU 数据](references/lunar.jpg)
+
+## 从岸边到小舟，眼睛留在原地
+
+[看六处红衣](references/scroll.jpg)。在仓库根目录执行下面两行，打开生成的 scroll.html。选“小舟”，点“起幅”，交替点前一帧和后一帧。留意切换前后的红衣位置，再看顶部全景里两人相距多远。可以拖动取景、改镜长、导出镜头表。详见[取景、配音与渲染](references/scroll.md)。原画图像由克利夫兰艺术博物馆按 CC0 开放，馆藏号 1959.45。
+
+~~~powershell
+python -m pip install numpy pillow opencv-python
+python -B scripts/scroll.py desk scroll.html
+~~~
 
 ## 同一杆球，换个位置再看一次
 
